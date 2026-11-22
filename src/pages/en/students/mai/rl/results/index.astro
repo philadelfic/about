@@ -1,8 +1,8 @@
 ---
 /**
  * «Results» — точка входа раздела (английская версия). Отдельных страниц проверок
- * больше нет: всё в одной таблице «Работы семестра». Английской таблицы пока нет —
- * кнопка ведёт на русскую, она единственная (lang="ru" у WorksPage).
+ * больше нет: всё в одной таблице «Semester works» — кнопка ведёт на её английскую
+ * версию (en/students/mai/rl/works/, lang="en" у WorksPage).
  */
 import BaseLayout from '../../../../../../layouts/BaseLayout.astro';
 import CourseNav from '../../../../../../components/CourseNav.astro';
@@ -25,7 +25,7 @@ const t = chrome('en');
       <p class="muted">{t.courseTitle}</p>
       <h1>Results</h1>
       <p class="lead">All checks and points are collected in one table — by students, works and sessions</p>
-      <a class="entry-cta" href={withBase('students/mai/rl/works/')}>Open the table →</a>
+      <a class="entry-cta" href={withBase('en/students/mai/rl/works/')}>Open the table →</a>
     </div>
   </div>
 </BaseLayout>

@@ -58,8 +58,8 @@ const altHref =
       : withBase(Astro.props.altHref);
 
 // Меню курса в шапке — те же разделы, что и в боковом меню, ни одного не пропускаем.
-// Английская версия пока одна — семинары; остальное ведёт на русский курс, и это
-// честно написано в самой ссылке.
+// Английские адреса повторяют структуру русского курса под /en/: раздел открывается
+// на своём языке, как и в боковом меню.
 const courseNav =
   lang === 'en'
     ? [
@@ -67,7 +67,7 @@ const courseNav =
         { href: withBase('en/students/mai/rl/homework/'), label: 'Homework' },
         { href: withBase('en/students/mai/rl/labs/'), label: 'Labs' },
         { href: withBase('en/students/mai/rl/seminars/'), label: 'Seminars' },
-        { href: withBase('students/mai/rl/works/'), label: 'Results' },
+        { href: withBase('en/students/mai/rl/works/'), label: 'Results' },
       ]
     : [
         { href: withBase('students/mai/rl/topics/'), label: 'Темы' },

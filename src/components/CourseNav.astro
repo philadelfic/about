@@ -35,9 +35,9 @@ const labs = own(await getCollection('labs'))
   .filter((item: any) => item.data.issued)
   .sort((a: any, b: any) => labOrder(a) - labOrder(b));
 
-// Таблица работ одна на весь раздел: своего адреса у проверок нет, пункт меню
-// ведёт прямо на неё. Английской таблицы пока нет — она одна, русская.
-const worksPath = withBase('students/mai/rl/works/');
+// Таблица работ — свой адрес у каждого языка, как у остальных разделов: пункт меню
+// ведёт на таблицу того же языка (en/... — на английских страницах).
+const worksPath = withBase(`${prefix}works/`);
 
 const sections = {
   topics: withBase(`${prefix}topics/`),

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../../../../../layouts/BaseLayout.astro';
+import WorksPage from '../../../../../../components/course/WorksPage.astro';
+---
+
+<BaseLayout
+  title="Semester works"
+  description="Grading results of the semester works of the Reinforcement Learning course: points for homework, seminar works and the lab, plus the MDP bonus — by group."
+  lang="en"
+  altHref="students/mai/rl/works/"
+>
+  <WorksPage current={Astro.url.pathname} lang="en" />
+</BaseLayout>
