@@ -24,15 +24,12 @@ due: "by 08.12.2026, all groups"
 
 | File | What it is | Change? |
 |---|---|---|
-| [lab1-starter.zip](/files/course/rl/lab1/lab1-starter.zip) | the whole skeleton as one archive (with the optional network track) | — |
+| [lab1-starter.zip](/files/course/rl/lab1/lab1-starter.zip) | the ready environment, the counter, the assignment and the specification in one archive | — |
 | [env.py](/files/course/rl/lab1/env.py) | the environment: board 3 × 3, eight lines, a draw, observation from the side to move | no |
 | [count_positions.py](/files/course/rl/lab1/count_positions.py) | the control counter: 5478 / 765 / 16167 / 3307 — a check of your canonisation | no |
-| [canon.py](/files/course/rl/lab1/canon.py) | canonisation: the eight symmetries, the canon of a "position and move" pair | yes |
-| [agent.py](/files/course/rl/lab1/agent.py) | the value table, the ε-greedy choice, the TD update | yes |
-| [train.py](/files/course/rl/lab1/train.py) | the self-play run over the α and ε points, saving the table, the log | yes |
-| [eval.py](/files/course/rl/lab1/eval.py) | the evaluation: two opponents, both roles, 400 games | yes |
 | [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md) | **one file for everything**: the assignment, the checklist and the report template — fill it in and submit it | you fill it |
 | [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the technical specification: MDP, environment, hyperparameters, studies, numbers, criteria | read |
+| [network/lab1-spec-network.md](/files/course/rl/lab1/network/lab1-spec-network.md) | only the network-track specification — optional | read |
 | [lab1-guide.md](/files/course/rl/lab1/lab1-guide.md) | the step-by-step guide: the written replacement of the class walkthrough | read |
 
 ## The environment: a contract that does not change
@@ -80,23 +77,23 @@ The convention is the same for everyone: a position is a string of nine characte
 
 All four numbers are printed by `count_positions.py`. Your table after training must hold **about 765 records**: noticeably more means the canonisation is not applied when writing, noticeably fewer means you are losing positions.
 
-## What goes into each file
+## What to write
 
-The order of work is **canon → agent → train → eval**: each next file builds on the previous one. The contracts and leading questions are in the header of each empty file, the detailed walkthrough is in `lab1-guide.md`.
+The order of work is **canonisation → agent → run → evaluation**; each next step builds on the previous one. You name the files yourself — apart from the environment there is no ready code.
 
-### canon.py — the eight symmetries
+### Canonisation
 
 Three functions: `transforms(cells)` — all eight records of a position, `canonical(cells)` — the minimum of them, `canonical_pair(cells, action)` — the canon of a pair "position with the move cell marked". The last one is needed for the control number 3307: a pair collapses together with the move cell, not separately.
 
-### agent.py — the table, ε and TD
+### The agent: table, ε and TD
 
 A table of position values: `value(cells)` returns a number (a new position is `0.0`, not a guess), `choose(cells, legal)` — an ε-greedy move over the free cells, `update(cells, target)` — one TD step. The target for an intermediate move is the value of the next position **with a minus sign**: the opponent moves next, and the game has zero sum. Take the randomness for ε from your own seeded generator, otherwise the number will not be reproduced.
 
-### train.py — self-play and the log
+### The self-play run and saving
 
-A loop over episodes: a game, a table update on every move, the outcome at the end. After training the table is saved to a file (so that `eval.py` can evaluate it separately), and a line for the point goes to `run_log.jsonl`: `n_runs`, `seed_from`, `seed_to`, `metric`, `command`. The number of training episodes is the same for all points.
+A loop over episodes: a game, a table update on every move, the outcome at the end. After training the table is saved to a file (so that it can be evaluated separately from training), and a line for the point goes to `run_log.jsonl`: `n_runs`, `seed_from`, `seed_to`, `metric`, `command`. The number of training episodes is the same for all points.
 
-### eval.py — the evaluation protocol
+### Evaluation by the protocol
 
 Two opponents: a random one and a greedy heuristic one (win if there is a winning move; otherwise block the opponent's winning move; otherwise the centre or a corner). Per run 400 games: 100 against each opponent in each of the two roles. No training, ε = 0. This very file must reproduce the numbers from the report.
 
@@ -148,7 +145,7 @@ Save the tables for every point: the dictionary plus the parameters of the run (
 
 ## What to submit, deadlines and retake
 
-The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.py`; the environment `env.py` as issued), the **filled [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md)** — the report and the checklist are inside — `run_log.jsonl`, the folder `runs/` with the saved tables and `plots/` with the curves. What exactly is checked and against which points is there too, in the section "What is submitted".
+The package is one folder: `env.py` and `count_positions.py` as issued, your own code (canonisation, agent, run, evaluation — you name the files), the **filled [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md)** — the report and the checklist are inside — `run_log.jsonl`, the folder `runs/` with the saved tables and `plots/` with the curves. What exactly is checked and against which points is there too, in the section "What is submitted".
 
 **Deadline.** **By 08.12.2026, all groups** (moved by the decision of 29.11.2026). The form of submission is a file in the chat, there is no oral defence: the report, the code and the log are read.
 
@@ -177,7 +174,7 @@ The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.
 
 ## If you want a network instead of a table
 
-An optional track: the same MDP, but the value is predicted instead of stored. A separate specification is [network/lab1-spec-network.md](/files/course/rl/lab1/network/lab1-spec-network.md), the skeleton is in the `network/` folder of the archive ([description](/files/course/rl/lab1/network/README.md)): the same environment, four empty modules, its own report template.
+An optional track: the same MDP, but the value is predicted instead of stored. A separate specification is [network/lab1-spec-network.md](/files/course/rl/lab1/network/lab1-spec-network.md): the same environment, you write the code yourself, the criterion and the protocol are in the specification.
 
 Three differences to know in advance:
 
@@ -185,7 +182,7 @@ Three differences to know in advance:
 - **A replay buffer and a target network are required** — without them this is not DQN but naive Q-learning with a network; you choose the sizes and frequencies and declare them in the report.
 - **The same sign of the target as in the table:** `y = r − γ(1−done)·max Q_target(s′, ·)`. The mask of occupied cells is needed twice — when choosing a move and in the target.
 
-The files to submit are the same in meaning: `network.py`, `agent.py`, `train.py`, `eval.py`, the report. This work does not affect the assessment of the tabular track — it is a plus, not a replacement.
+The same in meaning is submitted — your network code and the report. This work does not affect the assessment of the tabular track: it is a plus, not a replacement.
 
 ## What comes next
 
