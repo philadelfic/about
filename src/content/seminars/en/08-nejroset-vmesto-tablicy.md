@@ -1,7 +1,7 @@
 ---
 number: 8
 title: "A net instead of a table: DQN on chess"
-summary: "A session about a replacement: value stops being stored and starts being predicted. We assembled the MDP of chess from env.py — state 8 × 8 × 14 (twelve piece channels, side to move, castling rights), actions 4 672 = 64 × 73 with a mask, reward +1 / −1 / 0 and −0.005 per move, two early-exit rules. We replaced one line — it was self.table[(s, a)], it became self.net(state_tensor) — and went through what stayed the same: the TD update, ε-greedy choice, self-play; what was added are the three supports of DQN (a buffer of 100 000 steps, a target net copied every 500 steps, ε from 0.3 to 0.01). We weighed the tables of three games — saper 64 923 pairs, tic-tac-toe 5 478 positions and 16 167 pairs, chess of the order of 10⁴⁷ — against 54 600 parameters of a net, and counted the main number of the session: out of 376 431 pairs “position, move” in 50 random games only 2 667 repeated, that is 0.7 %. A table dies in chess not from memory but from the absence of repeats. Every pair trained its own net for 100 games (about 144 seconds), played against its own net and against ours — trained on 10 000 games, 64 wins and 700 draws out of 1 000 against a random player — and received the lab: a net on tic-tac-toe, no fewer than 90 % wins over 1 000 games."
+summary: "A session about a replacement: value stops being stored and starts being predicted. We started with the table — how it is built inside, how the agent comes for an estimate and how it writes changes, how a trained table is saved into a file (pickle) and why for a net people save weights, not examples (torch.save, a checkpoint). Then a talk about a neural network in general: a neuron as a weighted sum with a threshold, a layer and a perceptron, why depth is needed, how the number of layers is chosen. Then we weighed the tables of three games against 54 600 parameters of a net (saper 64 923 pairs, tic-tac-toe 5 478 positions, chess of the order of 10⁴⁷) and counted the main number of the session: out of 376 431 pairs “position, move” in 50 random games only 2 667 repeated, that is 0.7 %. A table dies in chess not from memory but from the absence of repeats. We assembled the MDP of chess from env.py — state 8 × 8 × 14, actions 4 672 = 64 × 73 with a mask, reward +1 / −1 / 0 and −0.005 per move, two early-exit rules — and replaced one line: it was self.table[(s, a)], it became self.net(state_tensor). What was added are the three supports of DQN: a buffer of 100 000 steps, a target net copied every 500 steps, ε from 0.3 to 0.01. Every pair trained its own net for 100 games (about 144 seconds), played against its own net and against ours — trained on 10 000 games, 64 wins and 700 draws out of 1 000 against a random player — and received the lab: a net on tic-tac-toe, no fewer than 90 % wins over 1 000 games."
 date: "24.11.2026 · 28.11.2026"
 covered:
   - "Opened with the question of session seven: why the table in saper does not converge to 100 % — it is not Markov, one picture hides several mine placements"
@@ -109,29 +109,192 @@ The spine of the session is one phrase and one change in the code: it was `self.
 became `self.net(state_tensor)`. Training stayed the same TD update, the choice stayed the same
 ε-greedy strategy, the game stayed the same self-play; only the source of the Q number changed.
 
+Below, the material is laid out as a ladder: first the table — how it is built and how it is saved;
+then why it does not fit in chess; then a neural network in itself, without our task; and only then
+our MDP, training and duels. So every next step rests on the previous one.
+
 And the honest frame we kept through the whole training block: we teach a principle, we do not build a
 champion. This is not AlphaZero — the same principle plus a Monte Carlo tree search and orders of
 magnitude more parameters.
 
-## Why chess, if the table does not fit
+## Saving what is trained: the table goes into a file
 
-Before this session we had trained for four sessions on environments where a table fits. Saper 4 × 4:
-after a hundred thousand training games the table holds 64 923 pairs “position, cell” — megabytes, but
-still megabytes. Tic-tac-toe: 5 478 reachable positions, 765 after symmetries — a spreadsheet; pairs
-“position, move” — 16 167, 3 307 after symmetries.
+Before replacing something, it is useful to see what we already have. We have a Q table — and after a
+few thousand games it is worth real time. How do we not lose it?
 
-In chess there are of the order of $10^{47}$ positions — this is the Shannon estimate, and these are
-positions, not games: there are even more “position, move” pairs. A table of that size fits into no
-memory at all, and no “let us simply learn everything” works here.
+The usual answer for data is serialisation: turn an object into a stream of bytes and write it into a
+file, then read it back. For a dictionary in Python that is two lines: `pickle.dump` puts the table
+into a file, `pickle.load` returns it as it was — the same dictionary with the same keys and numbers.
+Nothing has to be retrained: trained it, saved it, loaded it, play.
 
-That is why the 8 × 8 board is today’s topic. Not because chess is convenient, but because on chess you
-can see the method stop working: what is left is not storing but predicting.
+For a net the principle is the same, but the memory is different. The memory of a table is records: a
+key and a number. The memory of a net is weights: those very numbers in matrices that training
+adjusts. So “save a trained net” means save the weights — and in our `train.py` that is done by
+`torch.save`: a file `checkpoint_NNNNN.pt` with the weights, the state of the optimiser and step
+counters. The ten-thousand-game checkpoint weighs 886 217 bytes — less than a megabyte.
+
+The difference is only in the carrier, not in the principle: a table is data, weights are data too.
+Hence the two commands you will meet in the lab: `pickle` for the tabular solution, `torch.save` for
+the network one. Both answer the same question: where what has been learnt lives and how to get it
+without starting from zero.
+
+## How the table keeps information and how the agent uses it
+
+> **Briefly, so that the rest reads easily.** A value table is a dictionary, and there is nothing
+> magic in it.
+>
+> * **What is inside.** The key is a pair “state, action”, the value is one number: the expected sum
+>   of rewards if this action is taken from this state. No rules of the game, no pictures, no
+>   history — only numbers.
+> * **How the agent comes for information.** It presents the key of the current position and looks
+>   at the estimates of the actions: it takes the one with the bigger number (with a share of random
+>   probes ε — so as not to get stuck).
+> * **How the agent writes changes.** One record per step: the old number is corrected by a share α
+>   of the error “expected minus received”. The first visit creates a record, a repeated one corrects
+>   it.
+> * **What it cannot do.** Answer about what it has not seen: a new key is a zero, not a guess.
+
+Now the same thing in a little more detail.
+
+The table starts empty, with zeros: “I know nothing about anything”. The agent walks, and every step
+adds one line — the pair “state, action” it has just tried. In saper that is the pair “picture of
+closed cells and numbers — cell number”, and the one number in it is the chance to win if this cell is
+opened.
+
+An update corrects one record, it does not recompute the whole dictionary. A reward arrives — the
+bracket “expected minus received” shows how wrong the estimate was; the coefficient α decides how far
+to move it. A micro-example: the estimate was 0, we opened the cell and reached a win (+1), α = 0.1:
+
+```
+0 + 0.1 · (1 − 0) = 0.1
+```
+
+If we had hit a mine with α = 0.9: `0 + 0.9 · (−1 − 0) = −0.9`. A small α moves the estimate by a
+step, a large one almost rewrites it with the last episode.
+
+And here is the main property everything else grows from: the table knows only what it has already
+met. A record appears on the first visit of a pair and is refined on repeated ones. So all its power
+is in repeats. While there are many, the table fills up and converges; as soon as there are none,
+there is nothing to learn from.
+
+## Why not everything fits into a table
+
+Before this session we had trained for four sessions on environments where a table fits. Next — three
+games and one net, to see the border.
+
+### How many records three games have
+
+On the board there is a frame: game, records in the table, do positions repeat, a net.
+
+| Game | Records | Do positions repeat | What comes out |
+|------|---------|---------------------|----------------|
+| Saper 4 × 4 | 64 923 pairs after 100 000 games | yes | the table fills up and works |
+| Tic-tac-toe | 5 478 positions, 765 after symmetries; 16 167 pairs, 3 307 after symmetries | yes | a spreadsheet |
+| Chess | of the order of $10^{47}$ positions | no: 0.7 % of pairs | nothing to remember |
+| Our net | 54 600 parameters | does not matter | a constant for any board |
+
+Saper: after a hundred thousand training games the table holds 64 923 pairs “position, cell” —
+megabytes, but still megabytes. Tic-tac-toe: 5 478 reachable positions, 765 after symmetries — a
+spreadsheet; pairs “position, move” — 16 167, 3 307 after symmetries. In chess there are of the order
+of $10^{47}$ positions — this is the Shannon estimate, and these are positions, not games: there are
+even more “position, move” pairs.
+
+### No repeats: 0.7 %
+
+A table learns like this: a pair came — we wrote it down; came again — we corrected it. So everything
+rests on repeats. We counted them.
+
+Fifty random games, a fixed seed. Positions: 16 944 encounters, 16 798 unique — 146 extra repeats.
+Pairs “position, move”: 376 431 encounters, 373 764 unique, 2 667 repeats — that is 0.7 %. By depth:
+1 668 repeats on plies one to nineteen, 36 — on plies twenty to thirty-nine, 963 — after the fortieth.
+That is, in the middle of a game, where the game itself is born, there are thirty-six repeats over the
+whole sample. The starting position was met fifty times, once per game; the second most visited — six.
+
+Here is the verdict: a table dies in chess not from memory but from the absence of repeats. There is
+nothing to remember — every position is new. That is why it is not “inconvenient” but “impossible”.
+
+### When a table, when a net
+
+The matrix of three rows assembles itself. A table is the memory of what has been seen: it accumulates
+only what it has already met. Tic-tac-toe — 765 positions, you see them again and again, the table
+fills up and converges. Saper — 64 923 pairs, repeats exist, the table works. Chess — you will not see
+a position twice, there is nothing to remember, what is left is predicting.
+
+Hence the point the whole session was built around: sometimes, apart from a neural net, there is no way
+to learn at all. Not “more convenient” — there is no other way. A net is not smarter than a table; it
+covers what a table cannot even store. We pay with accuracy and get coverage.
+
+## What a neural network is
+
+Now — about the net itself, without chess and without our task. What this beast is, what it is made of
+and why its “memory” is saved into a file.
+
+### A neuron: weighted sum and threshold
+
+A single neuron is a very simple thing. It has inputs: it receives numbers. Every input has its own
+weight, a number that says how important this input is. The neuron multiplies every input by its
+weight, sums everything, adds a bias and passes the result through a non-linearity:
+
+$$
+a = \mathrm{relu}\Big(\sum_i w_i x_i + b\Big)
+$$
+
+The non-linearity `relu` is simply “replace the negative with zero”: if the total signal is negative,
+the neuron stays silent; if positive, it answers with it.
+
+The meaning is exactly what it sounds like: a weighted vote. One input pulls the answer up, another
+down, the weight decides whose voice is louder. And the weights and the bias are what training
+adjusts; before training they are random, and the neuron “votes” at random.
+
+### Layer, perceptron, depth
+
+Neurons are assembled into layers. A layer is many neurons looking at the same inputs, but each with
+its own weights: one catches one pattern, another another one.
+
+A single layer is a perceptron, the very first and most famous model. It can only draw a straight
+border: “if the sum is above the threshold — yes, otherwise no”. That is not enough: the classic
+example is “exclusive or”, where the answer is “yes” only when exactly one of the two inputs equals
+one; a single line does not separate it, and the perceptron stops there.
+
+Two or more layers fix that trouble: the first layer builds simple features from the inputs, the second
+— combinations of those features, the third — combinations of combinations. That is the meaning of
+depth: not “remember all combinations” but layer features on top of each other. For a board it looks
+like this: the first layer sees “there is a piece on this cell”, the second — “the knight stands on the
+edge”, the third — “the knight is on the edge and under attack”.
+
+### How many layers are needed
+
+The rule is simple: as many as are needed to express the dependency — and no more. Every extra layer
+costs computation and data, and the gain is not guaranteed: a too deep net on a small task will simply
+remember the examples and unlearn to generalise.
+
+In practice the number of layers is chosen by experience, not by a formula: one starts small, looks at
+the loss and at the quality, adds one at a time and watches whether the gain pays off. The width of a
+layer is the same story.
+
+Our net is consciously small: two convolutions and two fully connected layers, 54 600 parameters
+(2 032 + 2 320 + 8 200 + 42 048). A convolution is a layer that looks at a small window of the board
+(three by three) and does it identically across the board: that way the knowledge “what a piece on a
+cell means” is carried from cell to cell, and fewer parameters are needed. Both runs of the session
+went on the CPU — this net is enough.
+
+### Weights are the memory
+
+We have already said: the memory of a net is not examples but weights. Now it is clear why. A net is a
+function: a board goes in, numbers come out; all its “knowledge” is the concrete values of the weights
+in the matrices. To train a net means to pick those numbers: make a forward pass, compute the error,
+move the weights towards a smaller error, repeat.
+
+Two consequences follow, both useful further on. First: saving what is trained means saving the weights
+(we have seen it already: a checkpoint, less than a megabyte). Second: a net answers unseen keys — not
+“I have no such record” but “judging by similar ones, the estimate is like this”. That is called
+generalisation, and that is exactly what we pay with accuracy for.
 
 ## The MDP of chess: four pieces from env.py
 
-The environment for training is an MDP, and we assembled it for chess right in the code: state,
-actions, reward, end of episode. Every piece was found in a file, not in a textbook. The visible result
-of the block is that everyone passed `selftest` and the number twenty appeared on the screens.
+Now our task. The environment for training is an MDP, and we assembled it for chess right in the code:
+state, actions, reward, end of episode. Every piece was found in a file, not in a textbook. The visible
+result of the block is that everyone passed `selftest` and the number twenty appeared on the screens.
 
 ### State: a board becomes an 8 × 8 × 14 tensor
 
@@ -177,6 +340,9 @@ class that is hours, not minutes.
 
 ## One line instead of a table
 
+We have already understood the main thing about the table and the main thing about the net. What is
+left is to connect them: how the table is replaced.
+
 How do we train? In saper the agent learned with a table: a pair “state, cell” and one number. In chess
 there are more than $10^{47}$ such pairs — the table does not fit. The way out has been known for long:
 do not store the value, compute it — that is what function approximation means.
@@ -218,51 +384,6 @@ The price for frequency is bootstrapping: the target is computed by the same net
 away along a long chain of moves. Here γ = 0.99 works: in saper it was one, because the episode is short
 and there is nothing to discount; in chess a slightly shortened horizon is one more insurance of
 stability, in the same row with the buffer and the target net.
-
-## How much a table weighs
-
-Next comes the weighing. On the board there is a frame: game, records in the table, do positions
-repeat, a net.
-
-| Game | Records | Do positions repeat | What comes out |
-|------|---------|---------------------|----------------|
-| Saper 4 × 4 | 64 923 pairs after 100 000 games | yes | the table fills up and works |
-| Tic-tac-toe | 5 478 positions, 765 after symmetries; 16 167 pairs, 3 307 after symmetries | yes | a spreadsheet |
-| Chess | of the order of $10^{47}$ positions | no: 0.7 % of pairs | nothing to remember |
-| Our net | 54 600 parameters | does not matter | a constant for any board |
-
-The net is 54 600 numbers in matrices: 2 032 + 2 320 + 8 200 + 42 048. The number does not depend on
-the board: the same net on 8 × 8 as on any other. What the net does that memorising does not — it
-generalises: similar positions receive similar estimates. A table sees every position for the first
-time, a net — never.
-
-We pay with accuracy and get coverage. Where a table fits and there are enough repeats, the table is
-more precise: in tic-tac-toe it remembers while the net guesses.
-
-## No repeats: 0.7 %
-
-A table learns like this: a pair “state, move” came — we wrote it down; came again — we corrected it.
-So everything rests on repeats. We counted them.
-
-Fifty random games, a fixed seed. Positions: 16 944 encounters, 16 798 unique — 146 extra repeats.
-Pairs “position, move”: 376 431 encounters, 373 764 unique, 2 667 repeats — that is 0.7 %. By depth:
-1 668 repeats on plies one to nineteen, 36 — on plies twenty to thirty-nine, 963 — after the fortieth.
-That is, in the middle of a game, where the game itself is born, there are thirty-six repeats over the
-whole sample. The starting position was met fifty times, once per game; the second most visited — six.
-
-Here is the verdict: a table dies in chess not from memory but from the absence of repeats. There is
-nothing to remember — every position is new. That is why it is not “inconvenient” but “impossible”.
-
-## When a table, when a net
-
-The matrix of three rows assembles itself. A table is the memory of what has been seen: it accumulates
-only what it has already met. Tic-tac-toe — 765 positions, you see them again and again, the table fills
-up and converges. Saper — 64 923 pairs, repeats exist, the table works. Chess — you will not see a
-position twice, there is nothing to remember, what is left is predicting.
-
-Hence the point the whole session was built around: sometimes, apart from a neural net, there is no way
-to learn at all. Not “more convenient” — there is no other way. A net is not smarter than a table; it
-covers what a table cannot even store.
 
 ## Let us train: a hundred games and an honest frame
 
@@ -367,15 +488,17 @@ deadline.
 
 ## What to take away
 
-1. Value can be predicted instead of stored: in the code that is one line, the rest of training did not
-   change.
-2. DQN is Q-learning on three supports: the buffer breaks correlation, the target net stops the running
-   target, the ε schedule balances exploration and squeezing. Remove any of them — stability drops.
-3. A net is a constant against an exponent: 54 600 parameters against $10^{47}$ positions. It works
-   through generalisation.
-4. A table dies in chess not from memory but from the absence of repeats: 2 667 out of 376 431 — 0.7 %.
-   Sometimes, apart from a neural net, there is no way to learn at all.
-5. Loss is not a measure of playing strength. Look at them together: loss, game lengths and win rate on
+1. A value table is a dictionary “pair state-action → number”; it creates a record on the first visit
+   and corrects it on a repeated one. So all its power is in repeats.
+2. What is trained is saved the same way in meaning: the table with `pickle`, the weights of a net with
+   `torch.save`. Memory is data: trained it, saved it, loaded it, play.
+3. A net is layers of neurons: weighted sum, threshold, non-linearity. Depth is needed to layer
+   features, and it is chosen for the task, not “as much as possible”.
+4. Value can be predicted instead of stored: in the code that is one line, the rest of training did not
+   change. DQN is Q-learning on three supports: the buffer, the target net, the ε schedule.
+5. A net is a constant against an exponent: 54 600 parameters against $10^{47}$ positions. A table dies
+   in chess not from memory but from the absence of repeats: 2 667 out of 376 431 — 0.7 %.
+6. Loss is not a measure of playing strength. Look at them together: loss, game lengths and win rate on
    the same protocol.
 
 ## How to repeat it at home
