@@ -55,8 +55,13 @@ assignment:
   title: "Задание: лабораторная 1, сетевой трек"
   text: "Собрать DQN в крестиках-ноликах 3 × 3 своими руками: готова только среда env.py, остальные файлы (network, agent, train, eval, report) пишутся с нуля. Критерий приёмки — не меньше 90 % побед против случайного оппонента на 1 000 партий при фиксированном seed; в отчёте обязательна строка сравнения с табличным решением семинара 7. Инструмент любой: PyTorch, NumPy, процессор, колаб."
   files:
+    - title: "Набор лабораторной: среда, четыре заготовки, шаблон отчёта, чек-лист (ZIP)"
+      href: "/files/course/rl/lab1/lab1-starter.zip"
     - title: "Техническое задание: постановка, критерий, исследования, сроки (MD)"
-      href: "/files/course/rl/sem8/tz-laba-krestiki-setevoy-trek.md"
+      href: "/files/course/rl/lab1/lab1-spec-network.md"
+  homework:
+    title: "Страница лабораторной 1: набор файлов, критерий приёмки, сроки, грабли"
+    href: "/students/mai/rl/labs/01-krestiki-noliki/"
   due: "01.12.2026 (гр. 1) · 04.12.2026 (гр. 2)"
 materials:
   - title: "Код занятия и дуэль — архив chess-pack-s8.zip (chess_rl, графика, мост, копия чекпоинта 10 000)"
@@ -86,7 +91,7 @@ materials:
   - title: "Счётчик повторов: сколько позиций и пар повторяется (count_repeats8.py)"
     href: "/files/course/rl/sem8/count_repeats8.py"
   - title: "Техническое задание лабораторной: сетевой трек (MD)"
-    href: "/files/course/rl/sem8/tz-laba-krestiki-setevoy-trek.md"
+    href: "/files/course/rl/lab1/lab1-spec-network.md"
   - title: "Презентация занятия, группа М80-203СВ-25 (24.11.2026) — PPTX"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
   - title: "Презентация занятия, группа М80-202СВ-25 (28.11.2026) — PPTX"

@@ -53,8 +53,13 @@ assignment:
   title: "Assignment: lab 1, the network track"
   text: "Build DQN in tic-tac-toe 3 × 3 with your own hands: only the environment env.py is ready, the rest (network, agent, train, eval, report) is written from scratch. The acceptance criterion is no fewer than 90 % wins against a random opponent over 1 000 games with a fixed seed; the report must contain a comparison line with the tabular solution of session seven. Any tool: PyTorch, NumPy, CPU, Colab."
   files:
+    - title: "The lab set: environment, four skeletons, report template, checklist (ZIP)"
+      href: "/files/course/rl/lab1/lab1-starter.zip"
     - title: "Technical specification: statement, criterion, studies, deadlines (MD)"
-      href: "/files/course/rl/sem8/tz-laba-krestiki-setevoy-trek.md"
+      href: "/files/course/rl/lab1/lab1-spec-network.md"
+  homework:
+    title: "Lab 1 page: the file set, the acceptance criterion, deadlines, traps"
+    href: "/en/students/mai/rl/labs/01-krestiki-noliki/"
   due: "01.12.2026 (group 1) · 04.12.2026 (group 2)"
 materials:
   - title: "Class code and the duel — archive chess-pack-s8.zip (chess_rl, graphics, bridge, a copy of the 10 000 checkpoint)"
@@ -84,7 +89,7 @@ materials:
   - title: "Repeat counter: how many positions and pairs repeat (count_repeats8.py)"
     href: "/files/course/rl/sem8/count_repeats8.py"
   - title: "Technical specification of the lab: the network track (MD, in Russian)"
-    href: "/files/course/rl/sem8/tz-laba-krestiki-setevoy-trek.md"
+    href: "/files/course/rl/lab1/lab1-spec-network.md"
   - title: "Deck of the session, group М80-203СВ-25 (24.11.2026) — PPTX, in Russian"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
   - title: "Deck of the session, group М80-202СВ-25 (28.11.2026) — PPTX, in Russian"
