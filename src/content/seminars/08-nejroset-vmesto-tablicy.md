@@ -91,6 +91,8 @@ materials:
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
   - title: "Презентация занятия, группа М80-202СВ-25 (28.11.2026) — PPTX"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-202-28.11.2026.pptx"
+  - title: "Вебинар по теме занятия — запись (внешняя ссылка, dion.vc)"
+    href: "https://dion.vc/video/ed2c7f31-7200-4272-934d-f0ba889b89cc"
 ---
 
 ## Что мы делали на этом занятии
