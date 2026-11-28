@@ -23,7 +23,7 @@ covered:
   - "Handed out the lab: only env.py is ready, the rest is written by the students; the criterion is no fewer than 90 % wins against a random player over 1 000 games, the deadline — 01.12 / 04.12"
 tasks:
   - title: "Task 1. What we pay for predicting"
-    text: "A table remembers, a net predicts. Name the three prices we pay for that replacement and explain why in chess this replacement is not “more convenient” but the only way out."
+    text: "The tabular track: a table of values, TD(0) from self-play experience, canonisation over the eight symmetries, tuning of α and ε; the environment env.py and the position counter are ready, you write the rest. Deadline — 01.12 / 04.12.2026. A network instead of a table is optional, a separate track in the same archive."
     answer: "The first price is approximation: a net is wrong where a table would be exact. The second is that training became more capricious — hence the buffer, the target net and the ε schedule. The third is computation at every step: instead of reading a dictionary by key there is a forward pass over 4 672 outputs. And in chess the replacement has a second bottom: there was nothing to store — out of 376 431 pairs “position, move” only 2 667 repeated, 0.7 %. A table learns on the second visit of a pair, and there is almost no second visit."
   - title: "Task 2. Where the 73 ways to move come from"
     text: "The output of the net is 4 672 numbers: 64 cells “from” times 73 ways to move. Break 73 into parts and explain why one format covers all moves without special cases."
@@ -50,13 +50,13 @@ tasks:
     text: "The window minimum is 0.0150 at game 3 020, then growth to 15.4072 at 9 220 and a fall to 8.3146 by ten thousand. Game lengths fall at the same time, ε fades monotonically, win rate grows slightly. What follows, and what stays unknown?"
     answer: "It follows that loss is not a measure of playing strength: what grows may be the scale of the Q estimates rather than an error about skill, and then “loss grew” does not mean “it got worse”. What is unknown is why: the break coincided with the joint of two training sessions (the second continued the first from a save), but coincidence is not a cause. Two testable hypotheses: the influence of continuing after a save — an uninterrupted run of ten thousand and a comparison of the shape of the curve; and a drift of the Q scale — replay the saves at 3 000, 6 000, 8 000 and 10 000, logging the maximum absolute Q on the same positions. This is a candidate for the lab report."
 assignment:
-  title: "Assignment: lab 1, the network track"
+  title: "Assignment: lab 1 — tic-tac-toe, a table of values"
   text: "Build DQN in tic-tac-toe 3 × 3 with your own hands: only the environment env.py is ready, the rest (network, agent, train, eval, report) is written from scratch. The acceptance criterion is no fewer than 90 % wins against a random opponent over 1 000 games with a fixed seed; the report must contain a comparison line with the tabular solution of session seven. Any tool: PyTorch, NumPy, CPU, Colab."
   files:
-    - title: "The lab set: environment, four skeletons, report template, checklist (ZIP)"
+    - title: "The lab skeleton: environment, position counter, gaps to fill, report template, checklist (ZIP)"
       href: "/files/course/rl/lab1/lab1-starter.zip"
-    - title: "Technical specification: statement, criterion, studies, deadlines (MD)"
-      href: "/files/course/rl/lab1/lab1-spec-network.md"
+    - title: "Technical specification of the tabular track: statement, studies, deadlines (MD)"
+      href: "/files/course/rl/lab1/lab1-spec.md"
   homework:
     title: "Lab 1 page: the file set, the acceptance criterion, deadlines, traps"
     href: "/en/students/mai/rl/labs/01-krestiki-noliki/"
@@ -89,7 +89,7 @@ materials:
   - title: "Repeat counter: how many positions and pairs repeat (count_repeats8.py)"
     href: "/files/course/rl/sem8/count_repeats8.py"
   - title: "Technical specification of the lab: the network track (MD, in Russian)"
-    href: "/files/course/rl/lab1/lab1-spec-network.md"
+    href: "/files/course/rl/lab1/network/lab1-spec-network.md"
   - title: "Deck of the session, group М80-203СВ-25 (24.11.2026) — PPTX, in Russian"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
   - title: "Deck of the session, group М80-202СВ-25 (28.11.2026) — PPTX, in Russian"

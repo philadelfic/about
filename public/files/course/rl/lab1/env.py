@@ -1,176 +1,101 @@
-"""Среда «крестики-нолики 3 × 3» для лабораторной 1 (сетевой трек).
+# -*- coding: utf-8 -*-
+# Крестики-нолики 3x3: среда лабораторной работы 1 (сетевой трек).
+#
+# Единственный готовый файл каркаса: доска, шаг, отрисовка, проверка победы и ничьей.
+# Остальные файлы (network.py, agent.py, train.py, eval.py, report.md) вы пишете сами.
+# Полное задание — в ТЗ «Лабораторная работа 1 — сетевой трек» (приложено к каркасу).
+#
+# Контракт среды:
+#
+#     env = TicTacToeEnv()
+#     obs = env.reset()                  # наблюдение: кортеж из 9 чисел
+#     obs, reward, done = env.step(a)    # a -- номер клетки 0..8 из legal_actions()
+#     env.legal_actions()                # список свободных клеток
+#     env.render()                       # печать доски
+#
+# Наблюдение всегда ОТ ЛИЦА игрока, который должен ходить:
+#     0 -- клетка пуста, 1 -- наш знак, -1 -- знак противника.
+# После каждого шага сторона хода меняется, и наблюдение снова от лица нового
+# ходящего -- одна и та же сеть может играть обе стороны.
+#
+# Вознаграждение достаётся тому, кто сделал текущий ход:
+#     +1 -- этот ход выиграл партию; 0 -- ничья или партия продолжается.
+# Поражение агент видит как терминальный ноль: соперник получил своё +1.
+#
+# Демо-партия со случайными ходами:  python env.py
 
-ЭТОТ ФАЙЛ ГОТОВ И НЕ МЕНЯЕТСЯ: среда общая для всех работ, чтобы числа
-у разных студентов были сравнимы. Свой код кладём рядом: network.py,
-agent.py, train.py, eval.py.
-
-Контракт
---------
-    env = TicTacToe(seed=0)
-    obs = env.reset()                      # 9 чисел от лица того, чей ход
-    obs, reward, done = env.step(action)   # action — номер свободной клетки 0..8
-    env.legal_actions()                    # список свободных клеток
-    env.render()                           # доска в консоль
-
-Наблюдение — кортеж из 9 чисел по клеткам 0..8 (по строкам, слева направо и
-сверху вниз):
-
-    1  — наш знак,
-   -1  — знак противника,
-    0  — пусто.
-
-Оно всегда считается от лица игрока, чей сейчас ход. Поэтому одна сеть может
-играть обе стороны: «мой знак» — это всегда +1, а не «крестик».
-
-Правила и вознаграждение
-------------------------
-* Крестики (X) ходят первыми, клетки нумеруются 0..8.
-* Победа — три знака в ряд по одной из восьми линий; ничья — доска заполнена.
-* Вознаграждение получает тот, кто сделал ход: +1 за победный ход, 0 в
-  остальных случаях (ничья и все промежуточные ходы). Проигравший видит
-  терминальный ноль: последний ход соперника дал +1 ему, а не нам.
-* γ = 1: партия конечна и не длиннее девяти ходов.
-
-Поля партии (для отчёта и оценки)
----------------------------------
-    env.board    9 чисел сырой доски: 0 — пусто, 1 — X, 2 — O;
-    env.player   чей ход: 1 — X, 2 — O;
-    env.done     партия закончена;
-    env.winner   1 — победили X, 2 — победили O, 0 — ничья или партия идёт;
-    env.moves    сколько ходов сделано.
-
-Демо: python3 env.py            (три партии со случайными ходами)
-      python3 env.py --games 10 --seed 1042
-"""
-
-from __future__ import annotations
-
-import argparse
 import random
 
-LINES = (
-    (0, 1, 2), (3, 4, 5), (6, 7, 8),  # строки
-    (0, 3, 6), (1, 4, 7), (2, 5, 8),  # столбцы
-    (0, 4, 8), (2, 4, 6),             # диагонали
+WIN_LINES = (
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),                                            # строки
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),                                            # столбцы
+    (0, 4, 8), (2, 4, 6),                                                       # диагонали
 )
 
-EMPTY = 0
-X = 1
-O = 2
 
-
-class TicTacToe:
-    """Крестики-нолики 3 × 3. Один экземпляр — одна партия."""
-
-    def __init__(self, seed: int | None = None) -> None:
-        self.rng = random.Random(seed)
+# Доска 3x3. Крестики ходят первыми, стороны меняются после каждого шага.
+class TicTacToeEnv:
+    def __init__(self):
+        self.board = None                                                       # 0 пусто, 1 крестики, -1 нолики (абсолютные стороны)
+        self.turn = 1                                                           # чей ход: 1 крестики, -1 нолики
+        self.done = True
         self.reset()
 
-    # --- жизнь партии -----------------------------------------------------
+    # Новая партия. Возвращает наблюдение от лица ходящего (крестиков).
+    def reset(self):
+        self.board = [0] * 9
+        self.turn = 1
+        self.done = False
+        return self._obs()
 
-    def reset(self) -> tuple[int, ...]:
-        """Начать новую партию. Возвращает наблюдение первого хода (X)."""
-        self.board: list[int] = [EMPTY] * 9
-        self.player: int = X
-        self.done: bool = False
-        self.winner: int = 0
-        self.moves: int = 0
-        return self.observation()
-
-    def observation(self) -> tuple[int, ...]:
-        """9 чисел от лица игрока, чей сейчас ход."""
-        me = self.player
-        return tuple(0 if cell == EMPTY else (1 if cell == me else -1) for cell in self.board)
-
-    def legal_actions(self) -> list[int]:
-        """Свободные клетки — те, где в наблюдении стоит 0."""
-        return [i for i in range(9) if self.board[i] == EMPTY]
-
-    def step(self, action: int) -> tuple[tuple[int, ...], float, bool]:
-        """Сделать ход текущей стороной.
-
-        Возвращает (наблюдение, вознаграждение, партия закончена).
-        Наблюдение — уже от лица того, кто ходит следующим; после
-        терминального хода сторона не меняется, и это наблюдение никуда
-        не подставляется (done=True).
-        """
+    # Свободные клетки -- допустимые действия для текущего ходящего.
+    def legal_actions(self):
         if self.done:
-            raise RuntimeError("партия закончена: нужен env.reset()")
-        if action not in self.legal_actions():
-            raise ValueError(f"клетка {action} занята или вне 0..8; свободны: {self.legal_actions()}")
+            return []
+        return [i for i, v in enumerate(self.board) if v == 0]
 
-        me = self.player
-        self.board[action] = me
-        self.moves += 1
+    # Ход текущей стороны. Возвращает (наблюдение, вознаграждение, конец).
+    # Вознаграждение относится к стороне, которая сделала этот ход:
+    # +1 -- ход выиграл партию, 0 -- ничья или партия продолжается.
+    def step(self, action):
+        if self.done:
+            raise RuntimeError("партия окончена: вызовите reset()")
+        if action not in range(9) or self.board[action] != 0:
+            raise ValueError(f"недопустимый ход: {action}")
+        self.board[action] = self.turn
+        won = any(
+            all(self.board[i] == self.turn for i in line) for line in WIN_LINES
+        )
+        reward = 1.0 if won else 0.0
+        self.done = won or all(v != 0 for v in self.board)
+        self.turn = -self.turn
+        return self._obs(), reward, self.done
 
-        if self._is_win(me):
-            self.done = True
-            self.winner = me
-            return self.observation(), 1.0, True
+    # Наблюдение от лица того, чей ход: наш знак -- 1, знак противника -- -1.
+    def _obs(self):
+        return tuple(v * self.turn for v in self.board)
 
-        if not self.legal_actions():
-            self.done = True
-            self.winner = 0
-            return self.observation(), 0.0, True
-
-        self.player = O if me == X else X
-        return self.observation(), 0.0, False
-
-    # --- вспомогательное --------------------------------------------------
-
-    def _is_win(self, mark: int) -> bool:
-        return any(all(self.board[i] == mark for i in line) for line in LINES)
-
-    def result(self) -> str | None:
-        """'X', 'O', 'draw' или None, если партия идёт."""
-        if not self.done:
-            return None
-        if self.winner == X:
-            return "X"
-        if self.winner == O:
-            return "O"
-        return "draw"
-
-    def render(self) -> None:
-        """Напечатать доску. Внутри — знаки X и O, нумерация клеток — отдельно."""
-        signs = {EMPTY: ".", X: "X", O: "O"}
-        rows = [" ".join(signs[self.board[r * 3 + c]] for c in range(3)) for r in range(3)]
-        who = "партия закончена" if self.done else ("ходит X" if self.player == X else "ходит O")
-        print("  0 1 2")
-        for r, row in enumerate(rows):
-            print(f"{r} {row}")
-        print(f"  {who}")
-
-
-def play_random_game(env: TicTacToe, verbose: bool = False) -> str | None:
-    """Партия, где обе стороны ходят равновероятно из свободных клеток."""
-    env.reset()
-    if verbose:
-        env.render()
-    while not env.done:
-        action = env.rng.choice(env.legal_actions())
-        _, _, done = env.step(action)
-        if verbose:
-            env.render()
-        if done:
-            break
-    return env.result()
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Демо среды: случайные партии")
-    parser.add_argument("--games", type=int, default=3, help="сколько партий сыграть")
-    parser.add_argument("--seed", type=int, default=1042, help="seed случайных ходов")
-    parser.add_argument("--verbose", action="store_true", help="печатать каждый ход")
-    args = parser.parse_args()
-
-    env = TicTacToe(seed=args.seed)
-    tally: dict[str, int] = {"X": 0, "O": 0, "draw": 0}
-    for _ in range(args.games):
-        result = play_random_game(env, verbose=args.verbose)
-        tally[result] += 1
-    print(f"партий: {args.games}, seed {args.seed} — X {tally['X']}, O {tally['O']}, ничьих {tally['draw']}")
+    # Печать доски: X -- крестики, O -- нолики, номер -- свободная клетка.
+    def render(self):
+        marks = {1: "X", -1: "O", 0: "."}
+        cells = [marks[v] if v else str(i) for i, v in enumerate(self.board)]
+        print()
+        for r in range(0, 9, 3):
+            print(" " + " ".join(cells[r:r + 3]))
+        if self.done:
+            print(" партия окончена")
+        else:
+            print(" ход: " + ("X" if self.turn == 1 else "O"))
 
 
 if __name__ == "__main__":
-    main()
+    # Демо: одна партия со случайными ходами обеих сторон.
+    random.seed(0)
+    env = TicTacToeEnv()
+    env.render()
+    reward, done = 0.0, False
+    while not done:
+        action = random.choice(env.legal_actions())
+        _, reward, done = env.step(action)
+        env.render()
+    print("итог:", "победа последней ходившей стороны" if reward else "ничья")
