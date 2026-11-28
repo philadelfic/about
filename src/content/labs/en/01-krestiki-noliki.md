@@ -14,11 +14,11 @@ due: "by 08.12.2026, all groups"
 
 ## What you have to do
 
-1. Read the specification (`lab1-spec.md`) and the step-by-step guide (`lab1-guide.md`): the order of work and the control points are there in full.
+1. Read the specification (`lab1-spec.md`) — the MDP statement and the conditions are there — and the step-by-step guide (`lab1-guide.md`): the order of work and the control points.
 2. Check the environment: `python3 env.py` plays a demo game, `python3 count_positions.py` prints 5478 / 765 / 16167 / 3307. If the second number is not yours, the canonisation is broken, not the theory.
 3. Write four files: the canonisation, the agent, the self-play run and the evaluation.
 4. Collect the mandatory numbers: the curves for α and for ε, **the four training volumes** (100 / 1 000 / 10 000 / 100 000 episodes), the quality against the two opponents in both roles.
-5. Assemble `REPORT.md`, the checklist and `run_log.jsonl`.
+5. Fill in `tasks-and-report.md` (the report and the checklist live there) and assemble `run_log.jsonl`.
 
 ## The file set: what is ready and what you write
 
@@ -31,13 +31,9 @@ due: "by 08.12.2026, all groups"
 | [agent.py](/files/course/rl/lab1/agent.py) | the value table, the ε-greedy choice, the TD update | yes |
 | [train.py](/files/course/rl/lab1/train.py) | the self-play run over the α and ε points, saving the table, the log | yes |
 | [eval.py](/files/course/rl/lab1/eval.py) | the evaluation: two opponents, both roles, 400 games | yes |
-| [report.md](/files/course/rl/lab1/report.md) | the report template: sections, tables, room for conclusions | yes |
-| [checklist.md](/files/course/rl/lab1/checklist.md) | the criteria checklist: fill the "where in the report" column | yes |
-| [deliverables.md](/files/course/rl/lab1/deliverables.md) | what I want to receive: the package, the report, the numbers, the deadlines | read |
-| [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the full technical specification v1.0 | read |
+| [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md) | **one file for everything**: the assignment, the checklist, the report template and 20 answered questions — fill it in and submit it | you fill it |
+| [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the technical specification v1.1: MDP, methods, studies, numbers, criteria | read |
 | [lab1-guide.md](/files/course/rl/lab1/lab1-guide.md) | the step-by-step guide: the written replacement of the class walkthrough | read |
-| [voprosy-i-otvety.md](/files/course/rl/lab1/voprosy-i-otvety.md) | 20 questions with answers: canonisation, the sign of the target, training volumes, saving tables | read |
-| [README.md](/files/course/rl/lab1/README.md) | the layout of the skeleton and the order of work | read |
 
 ## The environment: a contract that does not change
 
@@ -86,7 +82,7 @@ All four numbers are printed by `count_positions.py`. Your table after training 
 
 ## What goes into each file
 
-The order of work is **canon → agent → train → eval**: each next file builds on the previous one. The contracts and hints are in the header of each file, the detailed walkthrough is in `lab1-guide.md`.
+The order of work is **canon → agent → train → eval**: each next file builds on the previous one. The contracts and leading questions are in the header of each empty file, the detailed walkthrough is in `lab1-guide.md` and in the "questions and answers" section of `tasks-and-report.md`.
 
 ### canon.py — the eight symmetries
 
@@ -129,7 +125,7 @@ We take the same table at four volumes — 100, 1 000, 10 000 and 100 000 episod
 
 There are two ways to 100 000, and they must be compared: train from scratch in one run, and continue from a saved checkpoint at 10 000. The question in the assignment is: does continuing give the same result as training from scratch, and why can the numbers diverge.
 
-The questions that need an answer with a number (they are also in the report template):
+The questions that need an answer with a number (they are also in `tasks-and-report.md`):
 
 1. How does the table size grow from volume to volume, and where does it stop growing?
 2. At which volume does the quality reach the plateau?
@@ -152,7 +148,7 @@ Save the tables for every point: the dictionary plus the parameters of the run (
 
 ## What to submit, deadlines and retake
 
-The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.py`; the environment `env.py` as issued), `REPORT.md` from the template [report.md](/files/course/rl/lab1/report.md), the filled [checklist.md](/files/course/rl/lab1/checklist.md), `run_log.jsonl`, the folder `runs/` with the saved tables and `plots/` with the curves. What exactly is checked and against which points is in [deliverables.md](/files/course/rl/lab1/deliverables.md).
+The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.py`; the environment `env.py` as issued), the **filled [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md)** — the report and the checklist are inside — `run_log.jsonl`, the folder `runs/` with the saved tables and `plots/` with the curves. What exactly is checked and against which points is there too, in the section "What is submitted".
 
 **Deadline.** **By 08.12.2026, all groups** (moved by the decision of 29.11.2026). The form of submission is a file in the chat, there is no oral defence: the report, the code and the log are read.
 
@@ -166,7 +162,7 @@ The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.
 - At least 100 runs per point, the tables carry the median and the IQR, not the mean.
 - The four volumes are collected (100 / 1 000 / 10 000 / 100 000), the tables are saved and load, and the comparison "from scratch" against "continue" is there.
 - The report has no `<...>` placeholders and at least three conclusions, each with a number.
-- The checklist is filled and points at existing sections; `run_log.jsonl` is in place.
+- The checklist inside `tasks-and-report.md` is filled and points at existing sections; `run_log.jsonl` is in place.
 
 ## Traps everyone steps into
 
