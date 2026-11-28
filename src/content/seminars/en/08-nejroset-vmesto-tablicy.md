@@ -132,19 +132,27 @@ Let us see what each translation is for and what we pay for it.
    policy: a number, not a property of a position “by eye”.
 3. **Learning is arithmetic over an error.** The TD error `δ = y − Q` is a number, the update step is
    multiplication and addition, and for a net there is also a gradient. No number — no error, no
-   gradient, no learning; the “memory” of a net is numbers too: a vector θ of 54 600 components.
+   gradient, no learning; the “memory” of a net is numbers too: a vector of parameters θ.
 4. **Numbers make the result testable.** One protocol (1 000 games, seed 1042, ε = 0) gives a
    reproducible number; “the net plays decently” can be neither compared with the tabular solution of
    session seven nor refuted. Hence the seed and the machine in the report.
-5. **One numeric format — one contract for the whole system.** 8 × 8 × 14 on the input and 4 672 on
-   the output is the same layout in the environment, the net, the mask, the `weights.bin` export and
-   the C reader. That is why replacing “one line” works: the interface did not change, only the source
-   of the number did.
+5. **One numeric format — one contract for the whole system.** If the observation, the net, the mask
+   and the weights export agree on one layout of numbers, replacing one node does not break the
+   others: the source of the number changes, the interface stays. That is exactly why replacing “one
+   line” is possible — and why the numeric format is fixed before anything is written.
 
-The translation is neither free nor complete: the 896 numbers contain no move history and no en
-passant, and $10^{47}$ positions fit into no memory. So they cannot be stored — they will have to be
-predicted. And one more thing: the tensor keeps the board as 8 × 8 × 14, not as a flat list of 64
-numbers — neighbourhoods are preserved, and that is exactly why convolutions work on a board.
+**An example in words.** While an estimate lives in words — “bad”, “so-so”, “good” — nothing can be
+done with it: you cannot sum the rewards of an episode, subtract the expected from the received, or
+compare two options by their difference. Put numbers in: bad = −1, so-so = 0, good = +1 — and the
+arithmetic works at once: the sum over an episode, the average reward, the error “expected plus one,
+got minus one”. The same with any estimate: “this position looks decent” is not an argument, while
+`0.42` against `−0.10` is an argument you can compare, add and put into a formula.
+
+And an honest caveat: a translation into numbers always loses something. Any numeric record keeps only
+what we decided to record — part of the information about the state is lost by construction. And the
+larger the state space, the less chance a table covers it. Hence two conclusions that run through the
+whole course: any record is incomplete, and any storage is limited. Next comes the concrete part, and
+we start with what we already have.
 
 ## Saving what is trained: the table goes into a file
 
