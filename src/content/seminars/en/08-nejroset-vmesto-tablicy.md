@@ -154,6 +154,14 @@ larger the state space, the less chance a table covers it. Hence two conclusions
 whole course: any record is incomplete, and any storage is limited. Next comes the concrete part, and
 we start with what we already have.
 
+## Notation used below
+
+`s` — a state (what the agent sees), `a` — an action, `r` — the step reward, `π` — a policy (the rule
+that picks an action). `V(s)` is the value of a state, `Q(s, a)` the value of a “state, action” pair;
+the difference is explained in “Concepts”. `γ` — the discount, `α` — the learning step, `ε` — the share
+of random probes, `θ` — the parameters of a net, `θ⁻` — its target copy. `A(s)` — the set of legal
+actions in state `s`.
+
 ## Saving what is trained: the table goes into a file
 
 Before replacing something, it is useful to see what we already have. We have a Q table — and after a
@@ -215,7 +223,8 @@ to move it. A micro-example: the estimate was 0, we opened the cell and reached 
 0 + 0.1 · (1 − 0) = 0.1
 ```
 
-If we had hit a mine with α = 0.9: `0 + 0.9 · (−1 − 0) = −0.9`. A small α moves the estimate by a
+If we had hit a mine with α = 0.9: `0 + 0.9 · (−1 − 0) = −0.9`. This is a repeat of session seven — if
+you remember it, skim it. A small α moves the estimate by a
 step, a large one almost rewrites it with the last episode.
 
 ![The Q table as a table of numbers: rows are states, columns are actions; in each row the best move is the maximum](/img/course/rl/s8-q-table-grid.png)
@@ -342,7 +351,8 @@ edge”, the third — “the knight is on the edge and under attack”.
 ![A net in layers: input 8 × 8 × 14, two convolutions, fully connected layers, output 4 672; the lines between neurons are weights](/img/course/rl/s8-net-layers.png)
 
 *Figure (labels in Russian): the input, two convolutional layers, fully connected layers and the output;
-the lines between neurons are weights, and training adjusts their values. Hence “save what is trained”
+the lines between neurons are weights, and training adjusts their values. What exactly sits in the 14
+input channels and in the 4 672 outputs — in the section “The MDP of chess” below. Hence “save what is trained”
 means “save the file of weights”.*
 
 ### How many layers are needed
@@ -728,6 +738,11 @@ nets) and 17 (Monte Carlo versus TD).
    in chess not from memory but from the absence of repeats: 2 667 out of 376 431 — 0.7 %.
 7. Loss is not a measure of playing strength. Look at them together: loss, game lengths and win rate on
    the same protocol.
+
+If you want to go deeper than this page: Sutton and Barto, chapters 6 (TD) and 9 (function
+approximation); the original DQN paper is Mnih et al., 2015 (“Human-level control through deep
+reinforcement learning”); the move encoding and the general scheme — Silver et al., 2017 (AlphaZero).
+The course follows the first two; the third is for those interested in how it looks at industrial scale.
 
 ## How to repeat it at home
 

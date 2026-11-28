@@ -8,7 +8,7 @@ where:
   - title: "Тема 02. Агент и среда"
     href: "/students/mai/rl/topics/02-agent-i-sreda/"
   - title: "Семинар 8. MDP шахмат: четыре куска из env.py"
-    href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#mdp-shahmat-chetyre-kuska-iz-env-py"
+    href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#mdp-шахмат-четыре-куска-из-envpy"
 ---
 
 ## Что это

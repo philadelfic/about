@@ -8,7 +8,7 @@ where:
   - title: "Тема 03. Марковский процесс принятия решений"
     href: "/students/mai/rl/topics/03-markovskij-process/"
   - title: "Семинар 8. Состояние: доска → тензор 8 × 8 × 14"
-    href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#sostoyanie-doska-tenzor-8-8-14"
+    href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#состояние-доска-тензор-8-8-14"
 ---
 
 ## Что это

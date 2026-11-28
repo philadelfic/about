@@ -6,9 +6,9 @@ short: "Разница между тем, что оценка обещала, и
 confusion: "С «ошибкой обучения» в смысле loss. Loss — среднее по батчу (и зависит от того, как считают), а TD-ошибка — про одну пару «состояние, действие» в один момент времени. Именно из неё получается шаг обновления."
 where:
   - title: "Семинар 7. Микро-пример на пальцах"
-    href: "/students/mai/rl/seminars/07-saper-4x4/#mikro-primer-na-palcah"
+    href: "/students/mai/rl/seminars/07-saper-4x4/#микро-пример-на-пальцах"
   - title: "Семинар 8. Формула TD и три опоры"
-    href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#formula-td-i-tri-opory"
+    href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#формула-td-и-три-опоры"
 ---
 
 ## Что это
