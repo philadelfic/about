@@ -169,8 +169,10 @@ key and a number. The memory of a net is weights: those very numbers in matrices
 adjusts. So “save a trained net” means save the weights — and in our `train.py` that is done by
 `torch.save`: a file `checkpoint_NNNNN.pt` with the weights of the net and of its target copy, the
 state of the Adam optimiser, step counters and the seed. There is no experience buffer inside: it is
-a consumable of training, not needed for playing. What weights and a target net are — in the section
-“What a neural network is”. The ten-thousand-game checkpoint weighs 886 217 bytes — less than a megabyte.
+a consumable of training, not needed for playing. What weights are — in the section
+“What a neural network is”; what a target net is — in “The TD formula and three supports”. The
+optimiser (Adam here) is the rule that moves the weights along the gradient; its state is kept in the
+checkpoint too. The ten-thousand-game checkpoint weighs 886 217 bytes — less than a megabyte.
 
 The difference is only in the carrier, not in the principle: a table is data, weights are data too.
 Hence the two commands you will meet in the lab: `pickle` for the tabular solution, `torch.save` for
@@ -244,7 +246,10 @@ of $10^{47}$ positions — this is the Shannon estimate, and these are positions
 even more “position, move” pairs.
 
 The control numbers of tic-tac-toe — 16 167 pairs and 3 307 after symmetries — are easy to recompute
-with your own script; a nice line for the report.
+with your own script; a nice line for the report. What “a pair after symmetries” means: a record of the
+position with the move cell marked, minimised over the eight symmetries of the square; 765 positions
+after symmetries, 627 of them non-final, and 3 307 pairs. Without this convention the number is not
+reproducible, so state your convention in the report.
 
 ![The table against the net on a log scale and repeats of “position, move” pairs by game depth](/img/course/rl/s8-table-limit.png)
 
@@ -256,7 +261,11 @@ with your own script; a nice line for the report.
 A table learns like this: a pair came — we wrote it down; came again — we corrected it. So everything
 rests on repeats. We counted them.
 
-Fifty random games, a fixed seed. Positions: 16 944 encounters, 16 798 unique — 146 extra repeats.
+Fifty random games, a fixed seed, python-chess rules — without our early exits (that is why 16 of the 50
+games stopped at the safety limit of 400 plies: `quiet_50` and “advantage” are not counted there). This
+matters: the 0.7 % is measured on a different environment than the MDP of block two, and on the
+environment of the session the share of repeats would be different. Positions: 16 944 encounters,
+16 798 unique — 146 extra repeats.
 Pairs “position, move”: 376 431 encounters, 373 764 unique, 2 667 repeats — that is 0.7 %. By depth:
 1 668 repeats on plies one to nineteen, 36 — on plies twenty to thirty-nine, 963 — after the fortieth.
 That is, in the middle of a game, where the game itself is born, there are thirty-six repeats over the
@@ -336,9 +345,9 @@ trainability. So depth and width are chosen on a held-out set, not from a theore
 looks at the loss and at the quality, adds one at a time and watches whether the gain pays off. A too
 deep net on a small task overfits. The width of a layer is the same story.
 
-Our net is consciously small: two convolutions and two fully connected layers, 54 600 parameters —
-2 032 (conv 14 → 16) + 2 320 (conv 16 → 16) + 8 200 (fc 1 024 → 8) + 42 048 (fc 8 → 4 672); exactly
-this number is printed by `--selftest`. A convolution is a layer that looks at a small window of the board
+Our net is consciously small: two convolutions and two fully connected layers, 54 600 parameters;
+exactly this number is printed by `--selftest`. Where it comes from — in the section “Actions”, where
+14 input channels and 4 672 outputs are already defined. A convolution is a layer that looks at a small window of the board
 (three by three) and does it identically across the board: that way the knowledge “what a piece on a
 cell means” is carried from cell to cell, and fewer parameters are needed. Both runs of the session
 went on the CPU — this net is enough.
@@ -408,7 +417,7 @@ AlphaZero does the same.
 
 The output of the net is 4 672 numbers: sixty-four cells “from” times 73 ways to move. The
 seventy-three fall into three parts: 56 sliding moves (eight directions times seven distances), 8
-knight moves, 9 promotions (three directions times three pieces). One format covers all moves without
+knight moves, 9 promotions (three directions times three pieces — knight, bishop, rook; a promotion to a queen goes through a sliding plane. One format covers all moves without
 special cases — the same encoding as in AlphaZero.
 
 ![Input 8 × 8 × 14, the ChessNet architecture and the output of 4 672 with the mask of illegal moves](/img/course/rl/s8-chessnet.png)
@@ -416,6 +425,10 @@ special cases — the same encoding as in AlphaZero.
 *Figure (labels in Russian): on the left — the fourteen input planes; in the middle — the layers and the
 number of parameters in each; on the right — the 64 × 73 output: green cells are the twenty legal moves
 of the starting position, dark ones are minus infinity from the mask.*
+
+Parameters by layer: a 3 × 3 convolution from 14 channels to 16 — 2 032; the second one, 16 to 16 —
+2 320; after the convolutions the 16 × 8 × 8 map is flattened into 1 024 numbers; fully connected
+1 024 → 8 — 8 200; output 8 → 4 672 — 42 048. The total, 54 600, is the “memory” of the net.
 
 There are twenty legal moves in the starting position and thousands of outputs. Everything illegal is
 muted with minus infinity so that the choice never falls on a forbidden move. And it is muted twice —
@@ -471,6 +484,9 @@ $$
 L(\theta) = \big(y - Q_\theta(s,a)\big)^2, \qquad \theta \leftarrow \theta - \alpha \nabla_\theta L
 $$
 
+The target `y` is treated as a constant here — it is not differentiated through. That is why the step
+is called semi-gradient: the gradient is taken over the current estimate only.
+
 while in the tabular case the same step is a write into one cell:
 
 $$
@@ -511,7 +527,7 @@ what “slightly shortened” means.
 
 Then — hands on, every pair on its own laptop. And the session began with a show: before any
 explanations — a bet and a recorded game of the 10 000 checkpoint against a random player: 396 plies, a
-draw, about 26 seconds at four frames per ply. One game is not statistics; the full ladder is below. Every pair received a number — that is its seed:
+draw, about 26 seconds at four frames per ply and 60 frames per second. One game is not statistics; the full ladder is below. Every pair received a number — that is its seed:
 training is random, and the seed fixes the randomness within one machine (on different laptops the
 trajectories will diverge even with the same seed — that is expected).
 
@@ -524,7 +540,10 @@ Colab; how much you personally need is visible on the curve, not in promises.
 The first reference point is the zero net, still untrained, against a random player: 29 wins, 53 draws,
 18 losses over a hundred games, 29.0 % wins (55.5 % if draws count as half a point), 3.7 seconds. The
 number is the same for everyone, and that is not a coincidence: the evaluation seed is fixed and the
-zero net is deterministic.
+zero net is deterministic. Concretely, the zero net always opens with b1c3 (the first legal move by
+index) and then shuffles pieces just as mechanically — that is what “a strategy without knowledge”
+means. The tie-break rule is part of the protocol, like the seed: another rule would give another
+number.
 
 ### The ladder: 29.0 % → 4.4 % → 6.4 %
 
@@ -545,18 +564,35 @@ training sessions.*
 It reads unusually: the trained net still plays worse than the zero one. This is not a failure but the
 price of the start: we broke the ready deterministic strategy “first legal” and are building our own.
 Ten thousand out of a hundred thousand is a tenth of the schedule, epsilon at this checkpoint is still
-0.27. Seventy percent of draws is “not losing”; “winning” comes with volume. And do not confuse two
-things: the trained net is below the zero net (which is deterministic and already plays a strategy), but
-not below a fair random player: a random player has about zero wins, the net has 6.4 %. The zero net is
-an awkward but legitimate reference point.
+0.27. A caveat so as not to mix things up: that is the training ε (how much exploration had been
+covered by the moment of saving), not the evaluation ε — evaluation games are always played greedily,
+at ε = 0. Seventy percent of draws is “not losing”; “winning” comes with volume. And do not confuse two
+things. The trained net is below the zero net (which is deterministic and already plays a strategy) — and
+by points it is below a random player too: random against random gives about 12 % wins and 51 % of
+points (24 / 156 / 20 over two hundred games, seed 1042, under the rules of our environment), while the
+ten-thousand net has 6.4 % wins and 41.4 % of points. So “below” is literal: we broke a ready strategy and
+are building our own, and at a tenth of the schedule it has not yet overtaken even a random player. The
+zero net remains an awkward but legitimate reference point.
 
 ### The loss curve and the jump at 3 020
 
 Loss is the average of the last two hundred training steps; with game lengths above two hundred plies
-that is about one game, so the curve is noisy and must be read as a trend. In the first hundreds of
-games the window grows — the net moves away from its starting estimates: about 0.034 at game ten, a hump
-of 2.5707 at two hundred and fifty, 0.4596 at a thousand. In your own class runs (a hundred or two
-hundred games) the window at the end is 0.69–0.91 — such growth is expected, it is not a breakdown.
+that is about one game, so the curve is noisy and must be read as a trend. The points taken from the run:
+
+| Game | loss (window of 200 steps) | What it is |
+|------|----------------------------|------------|
+| 10 | 0.034 | starting estimates |
+| 250 | 2.5707 | the hump: the net leaves the start |
+| 1 000 | 0.4596 | after the hump |
+| 3 020 | 0.0150 | the minimum of the run |
+| 3 030 | 0.0225 | growth begins |
+| 3 200 | 0.1 | first threshold |
+| 6 710 | 1.0 | second threshold |
+| 9 220 | 15.4072 | the maximum |
+| 10 000 | 8.3146 | the end of the run |
+
+In your own class runs (a hundred or two hundred games) the window at the end is 0.69–0.91 — such
+growth is expected, it is not a breakdown.
 
 Then comes the most uncomfortable and most interesting part. On a long run the window minimum is 0.0150
 at game 3 020; already at 3 030 it grows, the threshold 0.1 is passed at 3 200, the threshold 1 — at
@@ -621,6 +657,17 @@ must reproduce the stated number. The protocol is fixed: seed 1042, the side of 
 from game to game, the opponent moving uniformly at random from the free cells, the agent playing
 greedily (ε = 0).
 
+Two things about acceptance that are usually asked. The criterion is pure wins (`win_rate`), not points
+with draws: `score_rate` is useful in the report, but ≥ 90 % counts wins. And about the size of the net:
+in tic-tac-toe hundreds of parameters are enough because there are 5 478 positions (765 after
+symmetries) and they repeat — not because the task is “simpler”; in chess the same 54 600 parameters give
+6.4 %, because repeats there are 0.7 %.
+
+The zero net in tic-tac-toe, when Q values are equal, takes the first free cell by index — the top-left
+corner; that is its baseline. The first bug you will hit: you must not put a transition with a mask of
+minus infinities into the buffer — `−∞ · 0` gives `NaN`, and `max` over an empty list of legal moves
+fails. That is why for a terminal transition the target is `y = r` and no mask is built for it.
+
 Mandatory studies: a learning curve with at least five points; a comparison with the tabular solution of
 session seven by the same protocol (this is the mandatory baseline — the report must contain the row you
 compare the net with); one hyperparameter of your choice — before and after, two curves on one plot.
@@ -630,7 +677,12 @@ Canonicalisation is not a formality here: the tabular solution needs it — eigh
 collapse 5 478 positions into 765 — while the net does not: it sees similar positions as similar. That
 difference is the subject of the work.
 
-Any tool is fine: PyTorch, NumPy, CPU, Mac, Colab. The criterion does not depend on the tool; the
+Warmup is not decoration: the buffer has to collect transitions, otherwise the first batches are almost
+identical and the gradient step takes the weights in a random direction. That is why the first 1 000
+steps only fill the buffer.
+
+Read the files of the session in the order `env.py → network.py → replay.py → agent.py`: environment,
+then net, then buffer, then the agent that joins them. Any tool is fine: PyTorch, NumPy, CPU, Mac, Colab. The criterion does not depend on the tool; the
 reference size of the net in the lab is of the order of hundreds of parameters, and NumPy is quite
 enough. A bonus for
 the brave — export the weights to `weights.bin` and do the forward pass in pure C: multiply by the
