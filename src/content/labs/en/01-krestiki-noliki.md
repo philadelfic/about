@@ -27,6 +27,10 @@ due: "by 08.12.2026, all groups"
 | [lab1-starter.zip](/files/course/rl/lab1/lab1-starter.zip) | the ready environment, the counter, the assignment and the specification in one archive | — |
 | [env.py](/files/course/rl/lab1/env.py) | the environment: board 3 × 3, eight lines, a draw, observation from the side to move | no |
 | [count_positions.py](/files/course/rl/lab1/count_positions.py) | the control counter: 5478 / 765 / 16167 / 3307 — a check of your canonisation | no |
+| [canon.py](/files/course/rl/lab1/canon.py) | empty: only a comment on why canonisation is needed | yes |
+| [agent.py](/files/course/rl/lab1/agent.py) | empty: only a comment on why the agent is needed | yes |
+| [train.py](/files/course/rl/lab1/train.py) | empty: only a comment on why the training run is needed | yes |
+| [eval.py](/files/course/rl/lab1/eval.py) | empty: only a comment on why the evaluation is needed | yes |
 | [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md) | **one file for everything**: the assignment, the checklist and the report template — fill it in and submit it | you fill it |
 | [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the technical specification: MDP, environment, hyperparameters, studies, numbers, criteria | read |
 | [network/lab1-spec-network.md](/files/course/rl/lab1/network/lab1-spec-network.md) | only the network-track specification — optional | read |
@@ -79,7 +83,7 @@ All four numbers are printed by `count_positions.py`. Your table after training 
 
 ## What to write
 
-The order of work is **canonisation → agent → run → evaluation**; each next step builds on the previous one. You name the files yourself — apart from the environment there is no ready code.
+The order of work is **canon.py → agent.py → train.py → eval.py** — each next file builds on the previous one. All four files are empty: they carry only a comment on why the file is needed.
 
 ### Canonisation
 
@@ -92,6 +96,10 @@ A table of position values: `value(cells)` returns a number (a new position is `
 ### The self-play run and saving
 
 A loop over episodes: a game, a table update on every move, the outcome at the end. After training the table is saved to a file (so that it can be evaluated separately from training), and a line for the point goes to `run_log.jsonl`: `n_runs`, `seed_from`, `seed_to`, `metric`, `command`. The number of training episodes is the same for all points.
+
+### Plots
+
+Curves for α, for ε and for the volumes — PNG in the `plots/` folder. Any library will do (for example matplotlib: `pip install matplotlib`) or your own code; attach the plotting script to the submission.
 
 ### Evaluation by the protocol
 
@@ -149,7 +157,7 @@ The package is one folder: `env.py` and `count_positions.py` as issued, your own
 
 **Deadline.** **By 08.12.2026, all groups** (moved by the decision of 29.11.2026). The form of submission is a file in the chat, there is no oral defence: the report, the code and the log are read.
 
-**Retake** — one, before the eleventh practical session: 15.12.2026 (group 1) / 18.12.2026 (group 2). Format: a corrected report, the log and three to five lines "what was fixed under which checklist item". The record sheet gets the latest version.
+**There is no retake**: the work is submitted once, on time.
 
 ## A checklist before sending
 
