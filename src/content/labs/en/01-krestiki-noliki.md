@@ -3,7 +3,7 @@ number: 1
 title: "Lab 1: tic-tac-toe — a table of values"
 summary: "TD(0) from self-play experience in tic-tac-toe 3 × 3, canonisation over the eight symmetries, tuning α and ε. The environment and the position counter are ready; you write the canonisation, the agent, the run and the evaluation. A network instead of a table is optional, as a separate track."
 seminar: 8
-due: "01.12.2026 (group 1) · 04.12.2026 (group 2)"
+due: "by 08.12.2026, all groups"
 ---
 
 **What the work is about.** The seventh practical session ended with minesweeper and a question: why the value table does not converge to one hundred per cent. Here is the same table, but on a game that can be enumerated in full: tic-tac-toe 3 × 3. The agent learns by playing against itself, the value of a position lives in a dictionary, the update is TD(0). Your part is canonisation, the agent, the run and the evaluation; the environment and the control counter are ready.
@@ -17,7 +17,7 @@ due: "01.12.2026 (group 1) · 04.12.2026 (group 2)"
 1. Read the specification (`lab1-spec.md`) and the step-by-step guide (`lab1-guide.md`): the order of work and the control points are there in full.
 2. Check the environment: `python3 env.py` plays a demo game, `python3 count_positions.py` prints 5478 / 765 / 16167 / 3307. If the second number is not yours, the canonisation is broken, not the theory.
 3. Write four files: the canonisation, the agent, the self-play run and the evaluation.
-4. Collect the mandatory numbers: the curves for α and for ε, the quality against the two opponents in both roles.
+4. Collect the mandatory numbers: the curves for α and for ε, **the four training volumes** (100 / 1 000 / 10 000 / 100 000 episodes), the quality against the two opponents in both roles.
 5. Assemble `REPORT.md`, the checklist and `run_log.jsonl`.
 
 ## The file set: what is ready and what you write
@@ -36,6 +36,7 @@ due: "01.12.2026 (group 1) · 04.12.2026 (group 2)"
 | [deliverables.md](/files/course/rl/lab1/deliverables.md) | what I want to receive: the package, the report, the numbers, the deadlines | read |
 | [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the full technical specification v1.0 | read |
 | [lab1-guide.md](/files/course/rl/lab1/lab1-guide.md) | the step-by-step guide: the written replacement of the class walkthrough | read |
+| [voprosy-i-otvety.md](/files/course/rl/lab1/voprosy-i-otvety.md) | 20 questions with answers: canonisation, the sign of the target, training volumes, saving tables | read |
 | [README.md](/files/course/rl/lab1/README.md) | the layout of the skeleton and the order of work | read |
 
 ## The environment: a contract that does not change
@@ -107,10 +108,37 @@ Two opponents: a random one and a greedy heuristic one (win if there is a winnin
 
 1. **The effect of α.** With ε fixed, compare `0.05` and `0.5` against the base `0.1`: a learning curve and an explanation.
 2. **The effect of ε.** With α fixed, compare `0.01` and `0.3` against the base `0.1`: a learning curve and an explanation.
-3. **The quality of the learned strategy.** The trained agent against **both** opponents **in both roles** — four cells of the table, each with a share of wins as a number.
-4. **The hypothesis.** "Too large an α gives shaky estimates and unstable play; too small an ε gives early fixation on a weak strategy". Confirm or refute it with your own numbers.
+3. **The four training volumes** — a separate section below: 100, 1 000, 10 000 and 100 000 episodes, with the tables saved.
+4. **The quality of the learned strategy.** The trained agent against **both** opponents **in both roles** — four cells of the table, each with a share of wins as a number.
+5. **The hypothesis.** "Too large an α gives shaky estimates and unstable play; too small an ε gives early fixation on a weak strategy". Confirm or refute it with your own numbers.
 
 Your own α and ε are optional, for a plus. A bonus for those who want more: a learnable strategy instead of the ε-greedy one (softmax over preferences, the table as a critic) — the simplest actor–critic.
+
+## The four training volumes: 100 / 1 000 / 10 000 / 100 000
+
+In the eighth session we went through saving what has been learned: the table is a dictionary, the dictionary goes to a file through `pickle`, loading brings it back. Here this is not a formality but a working technique: 100 000 episodes are trained once, and after that the table is **loaded** and evaluated, not retrained.
+
+We take the same table at four volumes — 100, 1 000, 10 000 and 100 000 episodes — and at each one we answer with numbers:
+
+| Episodes | What we look at |
+|---|---|
+| 100 | how many records the table even has; the share of wins against the random and the greedy opponent |
+| 1 000 | how the table size and the quality grew; what is still not learned |
+| 10 000 | whether the plateau is reached; how much better than at 1 000 |
+| 100 000 | whether the plateau holds; whether the gain is still larger than the spread |
+
+There are two ways to 100 000, and they must be compared: train from scratch in one run, and continue from a saved checkpoint at 10 000. The question in the assignment is: does continuing give the same result as training from scratch, and why can the numbers diverge.
+
+The questions that need an answer with a number (they are also in the report template):
+
+1. How does the table size grow from volume to volume, and where does it stop growing?
+2. At which volume does the quality reach the plateau?
+3. What gives more: the training volume or the tuning of α and ε?
+4. How does "from scratch, 100 000" differ from "10 000 + continue", and why?
+5. Why can the gain after 100 000 be smaller than the spread between runs?
+6. How do you confirm that the saved table is trained and not empty?
+
+Save the tables for every point: the dictionary plus the parameters of the run (α, ε, number of episodes, seed) — otherwise in a day you will not know what you are evaluating.
 
 ## Requirements for the numbers
 
@@ -118,14 +146,15 @@ Your own α and ε are optional, for a plus. A bonus for those who want more: a 
 - The number of training episodes is the same for all points and is declared in the report.
 - **400 evaluation games per run**: 100 against each of the two opponents in each of the two roles.
 - In the report: **the median and the IQR** of the share of wins, the spread and the run command for every point.
+- At each of the four volumes (100 / 1 000 / 10 000 / 100 000) — also the median over runs, not a single number.
 - `run_log.jsonl`: one line per point with the fields `n_runs`, `seed_from`, `seed_to`, `metric`, `command`.
 - A slow machine: cut the number of training episodes (with a justification), then the number of evaluation games, but **never the number of runs** — that breaks comparability with the group.
 
 ## What to submit, deadlines and retake
 
-The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.py`; the environment `env.py` as issued), `REPORT.md` from the template [report.md](/files/course/rl/lab1/report.md), the filled [checklist.md](/files/course/rl/lab1/checklist.md), `run_log.jsonl` and the folder `plots/` with two curves. What exactly is checked and against which points is in [deliverables.md](/files/course/rl/lab1/deliverables.md).
+The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.py`; the environment `env.py` as issued), `REPORT.md` from the template [report.md](/files/course/rl/lab1/report.md), the filled [checklist.md](/files/course/rl/lab1/checklist.md), `run_log.jsonl`, the folder `runs/` with the saved tables and `plots/` with the curves. What exactly is checked and against which points is in [deliverables.md](/files/course/rl/lab1/deliverables.md).
 
-**Deadline.** Before the ninth practical session starts: group М80-203СВ-25 — 01.12.2026, group М80-202СВ-25 — 04.12.2026. The form of submission is a file in the chat, there is no oral defence: the report, the code and the log are read.
+**Deadline.** **By 08.12.2026, all groups** (moved by the decision of 29.11.2026). The form of submission is a file in the chat, there is no oral defence: the report, the code and the log are read.
 
 **Retake** — one, before the eleventh practical session: 15.12.2026 (group 1) / 18.12.2026 (group 2). Format: a corrected report, the log and three to five lines "what was fixed under which checklist item". The record sheet gets the latest version.
 
@@ -135,18 +164,20 @@ The package is one folder: your code (`canon.py`, `agent.py`, `train.py`, `eval.
 - All mandatory points are collected: α — two values against the base, ε — two against the base.
 - The quality is measured against both opponents and in both roles, 100 games each.
 - At least 100 runs per point, the tables carry the median and the IQR, not the mean.
+- The four volumes are collected (100 / 1 000 / 10 000 / 100 000), the tables are saved and load, and the comparison "from scratch" against "continue" is there.
 - The report has no `<...>` placeholders and at least three conclusions, each with a number.
 - The checklist is filled and points at existing sections; `run_log.jsonl` is in place.
 
 ## Traps everyone steps into
 
-1. **Canonisation only when reading.** If you canonicalise a position when looking it up but write under the raw key, the table grows towards 5478 records and stops generalising.
-2. **The sign of the target in self-play.** The value of the next position enters the target with a minus sign: the opponent plays for it. Without the minus the agent cannot tell a draw from a loss — there is no reason to block a threat any more.
-3. **ε during evaluation.** In evaluation ε = 0: otherwise you measure exploration, not the learned strategy.
-4. **The role in evaluation.** The table is always from the side to move, so when playing second you do not flip it — the environment has already flipped the observation.
-5. **The mean instead of the median.** The share of wins over 100 runs is the median with the IQR: a single outlier shifts a mean over the whole point.
-6. **Different episode counts across points.** The number of training episodes is the same for all points, otherwise the curves are not comparable.
-7. **A penalty for losing.** If you added `−1` for the loser in your code, declare it in the report: the numbers change with that choice.
+1. **The table is not saved.** You trained 100 000 episodes, closed the laptop — and there is nothing to evaluate. `pickle.dump` after every volume, together with the parameters of the run.
+2. **Canonisation only when reading.** If you canonicalise a position when looking it up but write under the raw key, the table grows towards 5478 records and stops generalising.
+3. **The sign of the target in self-play.** The value of the next position enters the target with a minus sign: the opponent plays for it. Without the minus the agent cannot tell a draw from a loss — there is no reason to block a threat any more.
+4. **ε during evaluation.** In evaluation ε = 0: otherwise you measure exploration, not the learned strategy.
+5. **The role in evaluation.** The table is always from the side to move, so when playing second you do not flip it — the environment has already flipped the observation.
+6. **The mean instead of the median.** The share of wins over 100 runs is the median with the IQR: a single outlier shifts a mean over the whole point.
+7. **Different episode counts across points.** The number of training episodes is the same for all points, otherwise the curves are not comparable.
+8. **A penalty for losing.** If you added `−1` for the loser in your code, declare it in the report: the numbers change with that choice.
 
 ## If you want a network instead of a table
 

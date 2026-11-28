@@ -62,7 +62,7 @@ assignment:
   homework:
     title: "Страница лабораторной 1: набор файлов, критерий приёмки, сроки, грабли"
     href: "/students/mai/rl/labs/01-krestiki-noliki/"
-  due: "01.12.2026 (гр. 1) · 04.12.2026 (гр. 2)"
+  due: "до 08.12.2026, все группы"
 materials:
   - title: "Код занятия и дуэль — архив chess-pack-s8.zip (chess_rl, графика, мост, копия чекпоинта 10 000)"
     href: "/files/course/rl/sem8/chess-pack-s8.zip"

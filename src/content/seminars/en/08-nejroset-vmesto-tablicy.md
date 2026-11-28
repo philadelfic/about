@@ -60,7 +60,7 @@ assignment:
   homework:
     title: "Lab 1 page: the file set, the acceptance criterion, deadlines, traps"
     href: "/en/students/mai/rl/labs/01-krestiki-noliki/"
-  due: "01.12.2026 (group 1) · 04.12.2026 (group 2)"
+  due: "by 08.12.2026, all groups"
 materials:
   - title: "Class code and the duel — archive chess-pack-s8.zip (chess_rl, graphics, bridge, a copy of the 10 000 checkpoint)"
     href: "/files/course/rl/sem8/chess-pack-s8.zip"
