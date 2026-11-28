@@ -31,8 +31,8 @@ due: "by 08.12.2026, all groups"
 | [agent.py](/files/course/rl/lab1/agent.py) | the value table, the ε-greedy choice, the TD update | yes |
 | [train.py](/files/course/rl/lab1/train.py) | the self-play run over the α and ε points, saving the table, the log | yes |
 | [eval.py](/files/course/rl/lab1/eval.py) | the evaluation: two opponents, both roles, 400 games | yes |
-| [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md) | **one file for everything**: the assignment, the checklist, the report template and 20 answered questions — fill it in and submit it | you fill it |
-| [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the technical specification v1.1: MDP, methods, studies, numbers, criteria | read |
+| [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md) | **one file for everything**: the assignment, the checklist and the report template — fill it in and submit it | you fill it |
+| [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the technical specification: MDP, environment, hyperparameters, studies, numbers, criteria | read |
 | [lab1-guide.md](/files/course/rl/lab1/lab1-guide.md) | the step-by-step guide: the written replacement of the class walkthrough | read |
 
 ## The environment: a contract that does not change
@@ -82,7 +82,7 @@ All four numbers are printed by `count_positions.py`. Your table after training 
 
 ## What goes into each file
 
-The order of work is **canon → agent → train → eval**: each next file builds on the previous one. The contracts and leading questions are in the header of each empty file, the detailed walkthrough is in `lab1-guide.md` and in the "questions and answers" section of `tasks-and-report.md`.
+The order of work is **canon → agent → train → eval**: each next file builds on the previous one. The contracts and leading questions are in the header of each empty file, the detailed walkthrough is in `lab1-guide.md`.
 
 ### canon.py — the eight symmetries
 
