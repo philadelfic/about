@@ -107,7 +107,9 @@ player and played two duels — with its own net and with ours.
 
 The spine of the session is one phrase and one change in the code: it was `self.table[(s, a)]`, it
 became `self.net(state_tensor)`. Training stayed the same TD update, the choice stayed the same
-ε-greedy strategy, the game stayed the same self-play; only the source of the Q number changed.
+ε-greedy strategy, the game stayed the same self-play; only the source of the Q number changed. The split is simple: the net is the approximator of the
+action value, the policy is the ε-greedy choice on top of it; remove ε and the net becomes the policy
+itself.
 
 Below, the material is laid out as a ladder: first the table — how it is built and how it is saved;
 then why it does not fit in chess; then a neural network in itself, without our task; and only then
@@ -116,6 +118,33 @@ our MDP, training and duels. So every next step rests on the previous one.
 And the honest frame we kept through the whole training block: we teach a principle, we do not build a
 champion. This is not AlphaZero — the same principle plus a Monte Carlo tree search and orders of
 magnitude more parameters.
+
+## Why we translate everything into numbers
+
+An agent does not “understand” a board — it compares numbers. So the whole session is a chain of
+translations: position → tensor, move → index, value → Q, learning → error, quality → win rate.
+Let us see what each translation is for and what we pay for it.
+
+1. **A decision is a comparison, and a comparison needs order.** Any “better” means “bigger”:
+   `Q(s, a₁) > Q(s, a₂)`. Until the estimate is a number, no move can be chosen: the ε-greedy rule
+   works with numbers only.
+2. **Value is numeric by definition.** `Q(s, a)` is the expected discounted sum of rewards under a
+   policy: a number, not a property of a position “by eye”.
+3. **Learning is arithmetic over an error.** The TD error `δ = y − Q` is a number, the update step is
+   multiplication and addition, and for a net there is also a gradient. No number — no error, no
+   gradient, no learning; the “memory” of a net is numbers too: a vector θ of 54 600 components.
+4. **Numbers make the result testable.** One protocol (1 000 games, seed 1042, ε = 0) gives a
+   reproducible number; “the net plays decently” can be neither compared with the tabular solution of
+   session seven nor refuted. Hence the seed and the machine in the report.
+5. **One numeric format — one contract for the whole system.** 8 × 8 × 14 on the input and 4 672 on
+   the output is the same layout in the environment, the net, the mask, the `weights.bin` export and
+   the C reader. That is why replacing “one line” works: the interface did not change, only the source
+   of the number did.
+
+The translation is neither free nor complete: the 896 numbers contain no move history and no en
+passant, and $10^{47}$ positions fit into no memory. So they cannot be stored — they will have to be
+predicted. And one more thing: the tensor keeps the board as 8 × 8 × 14, not as a flat list of 64
+numbers — neighbourhoods are preserved, and that is exactly why convolutions work on a board.
 
 ## Saving what is trained: the table goes into a file
 
@@ -130,8 +159,10 @@ Nothing has to be retrained: trained it, saved it, loaded it, play.
 For a net the principle is the same, but the memory is different. The memory of a table is records: a
 key and a number. The memory of a net is weights: those very numbers in matrices that training
 adjusts. So “save a trained net” means save the weights — and in our `train.py` that is done by
-`torch.save`: a file `checkpoint_NNNNN.pt` with the weights, the state of the optimiser and step
-counters. The ten-thousand-game checkpoint weighs 886 217 bytes — less than a megabyte.
+`torch.save`: a file `checkpoint_NNNNN.pt` with the weights of the net and of its target copy, the
+state of the Adam optimiser, step counters and the seed. There is no experience buffer inside: it is
+a consumable of training, not needed for playing. What weights and a target net are — in the section
+“What a neural network is”. The ten-thousand-game checkpoint weighs 886 217 bytes — less than a megabyte.
 
 The difference is only in the carrier, not in the principle: a table is data, weights are data too.
 Hence the two commands you will meet in the lab: `pickle` for the tabular solution, `torch.save` for
@@ -153,6 +184,11 @@ without starting from zero.
 >   of the error “expected minus received”. The first visit creates a record, a repeated one corrects
 >   it.
 > * **What it cannot do.** Answer about what it has not seen: a new key is a zero, not a guess.
+
+![The Q table is a dictionary: a key “state and action” and one number; a new key is absent and the table answers with zero](/img/course/rl/s8-q-table.png)
+
+*Figure (labels in Russian): on the left — the state the agent sees in saper; on the right — the same
+position as a table key. A new key is absent, and the table answers with zero, not with a guess.*
 
 Now the same thing in a little more detail.
 
@@ -199,6 +235,14 @@ spreadsheet; pairs “position, move” — 16 167, 3 307 after symmetries. In c
 of $10^{47}$ positions — this is the Shannon estimate, and these are positions, not games: there are
 even more “position, move” pairs.
 
+The control numbers of tic-tac-toe — 16 167 pairs and 3 307 after symmetries — are easy to recompute
+with your own script; a nice line for the report.
+
+![The table against the net on a log scale and repeats of “position, move” pairs by game depth](/img/course/rl/s8-table-limit.png)
+
+*Figure (labels in Russian): on the left — how many records a table needs in three games against
+54 600 parameters of a net (log scale); on the right — where pairs actually repeat in 50 random games.*
+
 ### No repeats: 0.7 %
 
 A table learns like this: a pair came — we wrote it down; came again — we corrected it. So everything
@@ -224,23 +268,27 @@ Hence the point the whole session was built around: sometimes, apart from a neur
 to learn at all. Not “more convenient” — there is no other way. A net is not smarter than a table; it
 covers what a table cannot even store. We pay with accuracy and get coverage.
 
+And one more warning: the saper Q table cannot be reused here — the files and the environment differ.
+
 ## What a neural network is
 
-Now — about the net itself, without chess and without our task. What this beast is, what it is made of
-and why its “memory” is saved into a file.
+Now — about the net itself, without chess and without our task: what it is made of, why its “memory”
+is numbers and why it is saved into a file.
 
 ### A neuron: weighted sum and threshold
 
-A single neuron is a very simple thing. It has inputs: it receives numbers. Every input has its own
-weight, a number that says how important this input is. The neuron multiplies every input by its
-weight, sums everything, adds a bias and passes the result through a non-linearity:
+A neuron is an affine transform plus a non-linearity: `h = relu(Wx + b)`, where `x` is the vector of
+inputs, `W` the matrix of weights (each input has its own weight) and `b` the bias. In other words, a
+neuron weighs its inputs, sums them, adds the bias and passes the sum through a non-linearity:
 
 $$
 a = \mathrm{relu}\Big(\sum_i w_i x_i + b\Big)
 $$
 
-The non-linearity `relu` is simply “replace the negative with zero”: if the total signal is negative,
-the neuron stays silent; if positive, it answers with it.
+The non-linearity `relu` is “replace the negative with zero”: if the total signal is negative, the
+neuron stays silent; if positive, it answers with it. Without a non-linearity the composition of layers
+would collapse into a single linear transform: relu is not decoration, it is the reason depth adds
+anything.
 
 The meaning is exactly what it sounds like: a weighted vote. One input pulls the answer up, another
 down, the weight decides whose voice is louder. And the weights and the bias are what training
@@ -254,7 +302,13 @@ its own weights: one catches one pattern, another another one.
 A single layer is a perceptron, the very first and most famous model. It can only draw a straight
 border: “if the sum is above the threshold — yes, otherwise no”. That is not enough: the classic
 example is “exclusive or”, where the answer is “yes” only when exactly one of the two inputs equals
-one; a single line does not separate it, and the perceptron stops there.
+one; a single line does not separate it, and the perceptron stops there. Formally the perceptron is a
+linear classifier with the border `w·x + b = 0`, and “exclusive or” is a linearly inseparable function.
+
+![A neuron as a weighted sum with a threshold; XOR is not separated by one line and needs a second layer](/img/course/rl/s8-neuron-xor.png)
+
+*Figure (labels in Russian): on the left — one neuron with weights and a threshold; on the right — the
+four XOR points: however you move a line, classes 0 and 1 end up on one side.*
 
 Two or more layers fix that trouble: the first layer builds simple features from the inputs, the second
 — combinations of those features, the third — combinations of combinations. That is the meaning of
@@ -268,15 +322,32 @@ The rule is simple: as many as are needed to express the dependency — and no m
 costs computation and data, and the gain is not guaranteed: a too deep net on a small task will simply
 remember the examples and unlearn to generalise.
 
-In practice the number of layers is chosen by experience, not by a formula: one starts small, looks at
-the loss and at the quality, adds one at a time and watches whether the gain pays off. The width of a
-layer is the same story.
+The universal approximation theorem guarantees that one hidden layer is enough to approximate a
+continuous function on a compact set — but says nothing about the required width or about
+trainability. So depth and width are chosen on a held-out set, not from a theorem: one starts small,
+looks at the loss and at the quality, adds one at a time and watches whether the gain pays off. A too
+deep net on a small task overfits. The width of a layer is the same story.
 
-Our net is consciously small: two convolutions and two fully connected layers, 54 600 parameters
-(2 032 + 2 320 + 8 200 + 42 048). A convolution is a layer that looks at a small window of the board
+Our net is consciously small: two convolutions and two fully connected layers, 54 600 parameters —
+2 032 (conv 14 → 16) + 2 320 (conv 16 → 16) + 8 200 (fc 1 024 → 8) + 42 048 (fc 8 → 4 672); exactly
+this number is printed by `--selftest`. A convolution is a layer that looks at a small window of the board
 (three by three) and does it identically across the board: that way the knowledge “what a piece on a
 cell means” is carried from cell to cell, and fewer parameters are needed. Both runs of the session
 went on the CPU — this net is enough.
+
+### Where to compute: CPU, GPU, Colab
+
+The size of the net is a deliberate choice of the course, so the tool map is short.
+
+* **Windows without a graphics card** — an ordinary laptop and `pip install torch chess numpy pygame`.
+* **Windows with NVIDIA** — CUDA exists and installs in gigabytes; we have not measured any gain for
+  our net and do not promise one: a card pays off on big nets and big data.
+* **Mac on Apple Silicon** — torch supports MPS, but our net is fine on the CPU.
+* **Google Colab** — no installation, a free GPU; the nightly 100 000 games go there. There is no duel
+  window there: we play in text (`--vs`).
+
+The framework map is separate from the hardware map: we use PyTorch; TensorFlow, Keras and JAX share
+the principles and differ in syntax. For our net it is a matter of taste, for big tasks — of scale.
 
 ### Weights are the memory
 
@@ -292,7 +363,9 @@ generalisation, and that is exactly what we pay with accuracy for.
 
 ## The MDP of chess: four pieces from env.py
 
-Now our task. The environment for training is an MDP, and we assembled it for chess right in the code:
+Now our task. An environment is an MDP, the tuple ⟨S, A, P, R, γ⟩: states, actions, transitions,
+rewards and discount. Chess is deterministic — the rules play the role of P, and randomness comes into
+the data from ε-exploration and from different games. We assembled the MDP of chess right in the code:
 state, actions, reward, end of episode. Every piece was found in a file, not in a textbook. The visible
 result of the block is that everyone passed `selftest` and the number twenty appeared on the screens.
 
@@ -307,13 +380,21 @@ castling rights.
 | 0–5 | white pieces: pawn, knight, bishop, rook, queen, king | 1.0 where the piece stands, otherwise 0 |
 | 6–11 | the same six types, black | the same |
 | 12 | side to move | 1.0 — white to move, 0.0 — black, fills the whole plane |
-| 13 | castling rights | one number per board: 1.0 / 0.5 / 0.25 / 0.125 |
+| 13 | castling rights | one number per board — the sum of four weights: white K 1.0, white Q 0.5, black k 0.25, black q 0.125 |
 
-The result is a tensor 8 × 8 × 14 — 896 numbers per position. And immediately the second question,
-more important than the first: what is missing from these fourteen channels that the position does
+A note on dimensions: in mathematics one writes H × W × C (height, width, channels), in torch the
+tensor is `(N, C, H, W)` — here `(N, 14, 8, 8)`. That is 896 numbers per position. And do not confuse:
+the state is not the board, it is exactly this tensor; part of the information of the position is
+deliberately absent from it.
+
+And immediately the second question, more important than the first: what is missing from these fourteen channels that the position does
 have? En passant — missing. The history of moves — missing too: the net does not know how we got here.
 An honest caveat, familiar from session seven: like the picture in saper, the tensor does not define
 everything.
+
+Why not a FEN string? FEN is possible, but then the net learns to parse text. A tensor is the geometry
+of the board at once, and a convolution sees the neighbourhood of cells that a string does not have;
+AlphaZero does the same.
 
 ### Actions: 4 672 = 64 × 73 and the mask
 
@@ -322,16 +403,30 @@ seventy-three fall into three parts: 56 sliding moves (eight directions times se
 knight moves, 9 promotions (three directions times three pieces). One format covers all moves without
 special cases — the same encoding as in AlphaZero.
 
+![Input 8 × 8 × 14, the ChessNet architecture and the output of 4 672 with the mask of illegal moves](/img/course/rl/s8-chessnet.png)
+
+*Figure (labels in Russian): on the left — the fourteen input planes; in the middle — the layers and the
+number of parameters in each; on the right — the 64 × 73 output: green cells are the twenty legal moves
+of the starting position, dark ones are minus infinity from the mask.*
+
 There are twenty legal moves in the starting position and thousands of outputs. Everything illegal is
 muted with minus infinity so that the choice never falls on a forbidden move. And it is muted twice —
 when choosing a move and in the TD target: without the mask in the target, the maximum over the next
-position takes an impossible move and the target drags the estimates the wrong way.
+position takes an impossible move and the target drags the estimates the wrong way. In the code this is
+literally minus infinity (`q[mask == 0] = -np.inf`), not “a very small number”: then neither the choice
+nor the maximum in the target can take a forbidden move.
+
+Two important details. First: the mask mutes the outputs, but the weights learn on the whole batch —
+what is muted does not disappear, it stops influencing. Second: the net answers instantly, because one
+forward pass gives all 4 672 Q values at once, and the choice is an argmax over the masked vector, not
+an enumeration of moves.
 
 ### Reward and two early exits
 
 The reward is simple: plus one for a win, minus one for a loss, zero for a draw and minus 0.005 for
 each own move. The penalty per move is not a punishment but a hint: a shorter game means a faster
-signal.
+signal. Why 0.005 and not 0.01? It is a hyperparameter: a stronger penalty makes the net hurry and
+wander; in the lab it can be turned.
 
 The end of an episode has two early-exit rules. First: material advantage above five pieces — a win for
 the side with the advantage; “advantage” here is the difference in the number of pieces, kings are not
@@ -353,15 +448,22 @@ way to get the same Q number: a dictionary that can answer unseen keys.
 
 ### The TD formula and three supports
 
-The training target is read term by term: the reward plus gamma times the best Q of the next position
-over legal moves.
+The training target is the same for a table and for a net; read it term by term: the reward plus
+gamma times the best Q of the next position over legal moves. For a net the target is computed by the
+target net — a copy of the weights θ⁻ that is not trained but rewritten:
 
 $$
-y = r + \gamma \cdot \max_{a' \in \text{legal}} Q_{\text{target}}(s', a')
+y = r + \gamma \cdot \max_{a' \in \text{legal}} Q_{\theta^-}(s', a')
 $$
 
-The step is the same bracket “expected minus received”, only now “expected” is computed by the net, not
-by a dictionary:
+With approximation it is not a cell that is updated but the parameters: the target is taken as a
+constant and a semi-gradient step is made on the squared error —
+
+$$
+L(\theta) = \big(y - Q_\theta(s,a)\big)^2, \qquad \theta \leftarrow \theta - \alpha \nabla_\theta L
+$$
+
+while in the tabular case the same step is a write into one cell:
 
 $$
 Q(s,a) \leftarrow Q(s,a) + \alpha\,\big(y - Q(s,a)\big)
@@ -372,7 +474,17 @@ hundred thousand steps: without it consecutive moves are correlated and the net 
 the game. The second is the target net, a frozen copy of the weights rewritten every five hundred
 steps: without it the target is computed by the same net we are editing and runs away at every step.
 The third is the epsilon schedule from 0.3 to 0.01: without it training is either always at random or
-always greedy.
+always greedy. The schedule is linear: ε = 0.3 − 0.29·(N / 100 000), where N is the game number; hence
+0.2971 at a thousand and 0.2710 at ten thousand — ten percent of the schedule.
+
+The other hyperparameters of the session: batch of 64 transitions, Adam with step 10⁻⁴, the first
+1 000 steps the agent only fills the buffer (warmup) and does not learn, the loss is the squared error
+between Q(s, a; θ) and the target y, and the window in the log is the mean of the last 200 values.
+Training ran with seed 42, evaluation always with seed 1042, and for pairs the seed is the pair number.
+
+And separately about the terminal transition: at done = 1 the target is computed without the second
+term, y = r, otherwise γ·max Q(s′, ·) would substitute the estimate of a position that no longer
+exists.
 
 ### Monte Carlo versus TD: γ = 0.99
 
@@ -383,16 +495,23 @@ we received a reward, added the estimate of the next position — and corrected 
 The price for frequency is bootstrapping: the target is computed by the same net, so the error can run
 away along a long chain of moves. Here γ = 0.99 works: in saper it was one, because the episode is short
 and there is nothing to discount; in chess a slightly shortened horizon is one more insurance of
-stability, in the same row with the buffer and the target net.
+stability, in the same row with the buffer and the target net. In numbers: the discount horizon at
+γ = 0.99 is 1 / (1 − γ) = 100 plies, about half of the average game of the checkpoint (214.3) — that is
+what “slightly shortened” means.
 
 ## Let us train: a hundred games and an honest frame
 
-Then — hands on, every pair on its own laptop. Every pair received a number — that is its seed:
+Then — hands on, every pair on its own laptop. And the session began with a show: before any
+explanations — a bet and a recorded game of the 10 000 checkpoint against a random player: 396 plies, a
+draw, about 26 seconds at four frames per ply. One game is not statistics; the full ladder is below. Every pair received a number — that is its seed:
 training is random, and the seed fixes the randomness within one machine (on different laptops the
 trajectories will diverge even with the same seed — that is expected).
 
-A hundred training games — about 144 seconds, two hundred — 299 seconds. A thousand — 1 157 seconds,
-almost twenty minutes, so a thousand is already homework, not a class.
+A hundred training games — about 144 seconds, two hundred — 299 seconds (1.44 and 1.50 seconds per
+game on the reference machine under Linux with 10 threads; on the first machine under Windows with
+12 threads — 1.16 seconds per game). A thousand — 1 157 seconds, almost twenty minutes, so a thousand
+is already homework, not a class. How much to train at all: 10 000 games at home, 100 000 overnight in
+Colab; how much you personally need is visible on the curve, not in promises.
 
 The first reference point is the zero net, still untrained, against a random player: 29 wins, 53 draws,
 18 losses over a hundred games, 29.0 % wins (55.5 % if draws count as half a point), 3.7 seconds. The
@@ -409,10 +528,19 @@ Next comes the honest frame, so that nobody expects a miracle from a hundred gam
 | 1 000 games | 44 / 666 / 290 | 4.4 % | 37.7 % |
 | 10 000 games | 64 / 700 / 236 | 6.4 % | 41.4 % |
 
+![The win rate ladder 29 % → 4.4 % → 6.4 % and the loss curve with the break at game 3 020](/img/course/rl/s8-ladder-loss.png)
+
+*Figure (labels in Russian): on the left — wins under one protocol (bars) and points with draws as half
+a point (line); on the right — loss by game on a log scale, the break coincides with the joint of two
+training sessions.*
+
 It reads unusually: the trained net still plays worse than the zero one. This is not a failure but the
 price of the start: we broke the ready deterministic strategy “first legal” and are building our own.
 Ten thousand out of a hundred thousand is a tenth of the schedule, epsilon at this checkpoint is still
-0.27. Seventy percent of draws is “not losing”; “winning” comes with volume.
+0.27. Seventy percent of draws is “not losing”; “winning” comes with volume. And do not confuse two
+things: the trained net is below the zero net (which is deterministic and already plays a strategy), but
+not below a fair random player: a random player has about zero wins, the net has 6.4 %. The zero net is
+an awkward but legitimate reference point.
 
 ### The loss curve and the jump at 3 020
 
@@ -425,7 +553,9 @@ hundred games) the window at the end is 0.69–0.91 — such growth is expected,
 Then comes the most uncomfortable and most interesting part. On a long run the window minimum is 0.0150
 at game 3 020; already at 3 030 it grows, the threshold 0.1 is passed at 3 200, the threshold 1 — at
 6 710, the maximum 15.4072 at 9 220, and by ten thousand a fall to 8.3146. Game lengths fall at the same
-time (238.8 at the minimum against 214.3 at the end), epsilon fades monotonically, without a jump. So it
+time (238.8 at the minimum against 214.3 at the end), epsilon fades monotonically, without a jump:
+0.2912 at the minimum and 0.2710 at the end. In the first thousand games the lengths stay within
+213–278 plies without a trend — the decline starts later. So it
 is not about epsilon and not about the net “unlearning”: loss is what the net learns, not how well it
 plays.
 
@@ -456,7 +586,9 @@ of a hundred thousand — the net is obviously weak, and that was said out loud.
 The final was a volunteer at the projector against our checkpoint trained on 10 000 games: 64 wins, 700
 draws and 236 losses over a thousand games against a random player, 6.4 % wins and 41.4 % by points. The
 rule of the duel: up to the twentieth move or a clear advantage — then we stop and read the position
-aloud: material, king safety, open files. The room is the navigator: a move is proposed aloud, the
+aloud: material, king safety, open files. Why is the final played against the common checkpoint and not
+against a pair’s net? So that the outcome is the same for both groups and does not depend on chance: a
+pair’s own net is a look at its character, not a duel for a win. The room is the navigator: a move is proposed aloud, the
 person at the mouse decides.
 
 It is not a grandmaster. But it does not drag the queen under attack and it takes a hanging pawn — this
@@ -465,40 +597,63 @@ is not a coincidence, these are learned values.
 ## The lab: a net on tic-tac-toe
 
 In class the net was assembled on chess — in the lab you assemble it yourself on tic-tac-toe 3 × 3.
+The statement is mandatory — the work is not accepted without it: state — nine numbers from the side
+to move (1 — our mark, −1 — the opponent’s, 0 — empty), action — the number of a free cell 0–8, reward
++1 for a winning move, 0 for a draw and for intermediate moves, γ = 1 with a justification: a game is
+finite and no longer than nine moves. One net plays both sides, because the observation is always from
+the side to move — the same logic as the thirteenth channel “side to move” in chess.
+
 Only the environment `env.py` is ready: the board, a move, a win on eight lines, a draw, rendering. The
 rest — `network.py`, `agent.py`, `train.py`, `eval.py`, `report.md` — is written from scratch, with no
 gaps with options. The order of work from the class is the model: environment, training, evaluation.
 
 The acceptance criterion is one: no fewer than 90 % wins against a random opponent over 1 000 games,
 seed 1042, the side of the agent alternating, the agent playing greedily. Your `eval.py` with this seed
-must reproduce the stated number.
+must reproduce the stated number. The protocol is fixed: seed 1042, the side of the agent alternating
+from game to game, the opponent moving uniformly at random from the free cells, the agent playing
+greedily (ε = 0).
 
 Mandatory studies: a learning curve with at least five points; a comparison with the tabular solution of
 session seven by the same protocol (this is the mandatory baseline — the report must contain the row you
 compare the net with); one hyperparameter of your choice — before and after, two curves on one plot.
 Training a net is stochastic, so no fewer than three runs, and the report gives the median.
 
-Any tool is fine: PyTorch, NumPy, CPU, Mac, Colab. The criterion does not depend on the tool. A bonus for
+Canonicalisation is not a formality here: the tabular solution needs it — eight symmetries of the square
+collapse 5 478 positions into 765 — while the net does not: it sees similar positions as similar. That
+difference is the subject of the work.
+
+Any tool is fine: PyTorch, NumPy, CPU, Mac, Colab. The criterion does not depend on the tool; the
+reference size of the net in the lab is of the order of hundreds of parameters, and NumPy is quite
+enough. A bonus for
 the brave — export the weights to `weights.bin` and do the forward pass in pure C: multiply by the
 matrix, relu, mask the legal moves, argmax over the first maximum.
 
 The deadline is before session nine: group М80-203СВ-25 — 01.12.2026, group М80-202СВ-25 — 04.12.2026.
-One retake — before session eleven. Questions about submission are better asked now than at the
-deadline.
+One retake — before session eleven: 15.12.2026 (group 1) and 18.12.2026 (group 2). Submission is a file
+into the chat, without an oral defence: the report, the code and the log are read. Questions about
+submission are better asked now than at the deadline. The saper table cannot be reused: the files and
+the environment differ.
+
+What comes next: table → net (this work) → critic, “actor–critic” — a bonus file and five minutes in the
+summary of session nine → Gymnasium and production frameworks in session twelve. The debrief of the exit
+question opens session nine. This page covers two exam questions: 22 (function approximation with neural
+nets) and 17 (Monte Carlo versus TD).
 
 ## What to take away
 
-1. A value table is a dictionary “pair state-action → number”; it creates a record on the first visit
+1. Everything the agent compares and learns from is numbers: comparison needs order, the TD error is
+   arithmetic, and the check is a reproducible number under one protocol.
+2. A value table is a dictionary “pair state-action → number”; it creates a record on the first visit
    and corrects it on a repeated one. So all its power is in repeats.
-2. What is trained is saved the same way in meaning: the table with `pickle`, the weights of a net with
+3. What is trained is saved the same way in meaning: the table with `pickle`, the weights of a net with
    `torch.save`. Memory is data: trained it, saved it, loaded it, play.
-3. A net is layers of neurons: weighted sum, threshold, non-linearity. Depth is needed to layer
+4. A net is layers of neurons: weighted sum, threshold, non-linearity. Depth is needed to layer
    features, and it is chosen for the task, not “as much as possible”.
-4. Value can be predicted instead of stored: in the code that is one line, the rest of training did not
+5. Value can be predicted instead of stored: in the code that is one line, the rest of training did not
    change. DQN is Q-learning on three supports: the buffer, the target net, the ε schedule.
-5. A net is a constant against an exponent: 54 600 parameters against $10^{47}$ positions. A table dies
+6. A net is a constant against an exponent: 54 600 parameters against $10^{47}$ positions. A table dies
    in chess not from memory but from the absence of repeats: 2 667 out of 376 431 — 0.7 %.
-6. Loss is not a measure of playing strength. Look at them together: loss, game lengths and win rate on
+7. Loss is not a measure of playing strength. Look at them together: loss, game lengths and win rate on
    the same protocol.
 
 ## How to repeat it at home
