@@ -1,0 +1,78 @@
+---
+/**
+ * Страница одного понятия: короткое определение, объяснение, «частая путаница»
+ * и ссылки «где в курсе». Одна страница на термин — так список остаётся обозримым.
+ */
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import CourseNav from '../../../../../components/CourseNav.astro';
+import { getCollection, render } from 'astro:content';
+import { withBase } from '../../../../../data/site';
+import { chrome } from '../../../../../data/course-i18n';
+import { published } from '../../../../../lib/course-lang.mjs';
+import { termGroupLabel, termGroupOrder, termOrder, termSlug } from '../../../../../lib/terms.mjs';
+
+export async function getStaticPaths() {
+  const items = published(await getCollection('terms'), 'ru').sort((a: any, b: any) => {
+    const byGroup = termGroupOrder(a.data.group) - termGroupOrder(b.data.group);
+    return byGroup !== 0 ? byGroup : termOrder(a) - termOrder(b);
+  });
+  return items.map((item: any, index: number) => ({
+    params: { id: termSlug(item.id) },
+    props: { item, prev: items[index - 1] ?? null, next: items[index + 1] ?? null },
+  }));
+}
+
+const { item, prev, next } = Astro.props as any;
+const lang = 'ru';
+const t = chrome(lang);
+const current = Astro.url.pathname;
+const { Content } = await render(item);
+const link = (value: string) => (value.startsWith('http') ? value : withBase(value));
+const slug = (entry: any) => termSlug(entry.id);
+---
+
+<BaseLayout title={item.data.title} description={item.data.short} altHref="en/students/mai/rl/terms/">
+  <div class="course">
+    <CourseNav current={current} lang={lang} />
+    <div>
+      <p class="crumbs">
+        <a href={withBase('students/mai/rl/terms/')}>{t.termsPageTitle}</a> · {termGroupLabel(item.data.group, lang)}
+      </p>
+      <h1>{item.data.title}</h1>
+      <p class="lead">{item.data.short}</p>
+
+      <article>
+        <Content />
+      </article>
+
+      {item.data.confusion && (
+        <aside class="term-confusion">
+          <strong>{t.termConfusion}.</strong> {item.data.confusion}
+        </aside>
+      )}
+
+      {item.data.where.length > 0 && (
+        <section class="term-where">
+          <h2>{t.termWhere}</h2>
+          <ul>
+            {item.data.where.map((entry: any) => (
+              <li>
+                <a href={link(entry.href)}>{entry.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <nav class="term-nav">
+        {prev ? (
+          <a href={withBase(`students/mai/rl/terms/${slug(prev)}/`)}>← {prev.data.title}</a>
+        ) : (
+          <span />
+        )}
+        <a href={withBase('students/mai/rl/terms/')}>{t.termBack}</a>
+        {next ? <a href={withBase(`students/mai/rl/terms/${slug(next)}/`)}>{next.data.title} →</a> : <span />}
+      </nav>
+    </div>
+  </div>
+</BaseLayout>
