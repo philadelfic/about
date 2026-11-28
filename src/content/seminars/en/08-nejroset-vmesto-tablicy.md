@@ -140,8 +140,8 @@ without starting from zero.
 
 ## How the table keeps information and how the agent uses it
 
-> **Briefly, so that the rest reads easily.** A value table is a dictionary, and there is nothing
-> magic in it.
+> **Briefly, so that the rest reads easily.** A value table is a dictionary: a key, a value — and nothing
+> beyond that.
 >
 > * **What is inside.** The key is a pair “state, action”, the value is one number: the expected sum
 >   of rewards if this action is taken from this state. No rules of the game, no pictures, no
@@ -348,8 +348,8 @@ there are more than $10^{47}$ such pairs — the table does not fit. The way out
 do not store the value, compute it — that is what function approximation means.
 
 In the code this is one line. It was `self.table[(s, a)]`, it became `self.net(state_tensor)`. Everything
-else is the same TD update, the same ε-greedy strategy, the same self-play. A neural net is not magic,
-it is a replacement of one line: a dictionary that can answer unseen keys.
+else is the same TD update, the same ε-greedy strategy, the same self-play. A net is simply another
+way to get the same Q number: a dictionary that can answer unseen keys.
 
 ### The TD formula and three supports
 

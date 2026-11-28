@@ -817,6 +817,25 @@ article p em.katex-caption {
 
 /* ---------- врезка «почему это важно» ---------- */
 
+/* Инлайн-код в тексте статьи: `pickle.dump` и подобное не должно сливаться с обычным
+   текстом — моноширинный шрифт, своя подложка, рамка и отступы. Блоки кода (pre) не трогаем:
+   у них своя тема подсветки. */
+article :not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+body.theme-t1 article :not(pre) > code {
+  background: #eaf7fe;
+  border-color: #bfe5fb;
+}
+
 article blockquote {
   margin: 16px 0 0;
   padding: 12px 16px;
