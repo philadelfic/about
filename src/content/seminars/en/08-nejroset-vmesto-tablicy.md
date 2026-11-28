@@ -218,6 +218,12 @@ to move it. A micro-example: the estimate was 0, we opened the cell and reached 
 If we had hit a mine with α = 0.9: `0 + 0.9 · (−1 − 0) = −0.9`. A small α moves the estimate by a
 step, a large one almost rewrites it with the last episode.
 
+![The Q table as a table of numbers: rows are states, columns are actions; in each row the best move is the maximum](/img/course/rl/s8-q-table-grid.png)
+
+*Figure (labels in Russian): the same table seen as numbers — rows are states, columns are actions, and
+in each row the maximum wins; on the right one TD step changes exactly one cell and leaves the rest
+untouched.*
+
 And here is the main property everything else grows from: the table knows only what it has already
 met. A record appears on the first visit of a pair and is refined on repeated ones. So all its power
 is in repeats. While there are many, the table fills up and converges; as soon as there are none,
@@ -241,7 +247,7 @@ On the board there is a frame: game, records in the table, do positions repeat, 
 
 Saper: after a hundred thousand training games the table holds 64 923 pairs “position, cell” —
 megabytes, but still megabytes. Tic-tac-toe: 5 478 reachable positions, 765 after symmetries — a
-spreadsheet; pairs “position, move” — 16 167, 3 307 after symmetries. In chess there are of the order
+spreadsheet; pairs “position, move” over non-final positions — 16 167, 3 307 after symmetries. In chess there are of the order
 of $10^{47}$ positions — this is the Shannon estimate, and these are positions, not games: there are
 even more “position, move” pairs.
 
@@ -332,6 +338,12 @@ Two or more layers fix that trouble: the first layer builds simple features from
 depth: not “remember all combinations” but layer features on top of each other. For a board it looks
 like this: the first layer sees “there is a piece on this cell”, the second — “the knight stands on the
 edge”, the third — “the knight is on the edge and under attack”.
+
+![A net in layers: input 8 × 8 × 14, two convolutions, fully connected layers, output 4 672; the lines between neurons are weights](/img/course/rl/s8-net-layers.png)
+
+*Figure (labels in Russian): the input, two convolutional layers, fully connected layers and the output;
+the lines between neurons are weights, and training adjusts their values. Hence “save what is trained”
+means “save the file of weights”.*
 
 ### How many layers are needed
 
@@ -478,7 +490,8 @@ y = r + \gamma \cdot \max_{a' \in \text{legal}} Q_{\theta^-}(s', a')
 $$
 
 With approximation it is not a cell that is updated but the parameters: the target is taken as a
-constant and a semi-gradient step is made on the squared error —
+constant and a semi-gradient step is made on the squared error (semi-gradient: the target y is treated as a
+constant and is not differentiated through) —
 
 $$
 L(\theta) = \big(y - Q_\theta(s,a)\big)^2, \qquad \theta \leftarrow \theta - \alpha \nabla_\theta L
@@ -563,8 +576,8 @@ training sessions.*
 
 It reads unusually: the trained net still plays worse than the zero one. This is not a failure but the
 price of the start: we broke the ready deterministic strategy “first legal” and are building our own.
-Ten thousand out of a hundred thousand is a tenth of the schedule, epsilon at this checkpoint is still
-0.27. A caveat so as not to mix things up: that is the training ε (how much exploration had been
+Ten thousand out of a hundred thousand is a tenth of the schedule, epsilon in training at this checkpoint is still 0.27 (it is zero at evaluation, but the quality of what
+has been learnt depends on how much exploration the training went through). A caveat so as not to mix things up: that is the training ε (how much exploration had been
 covered by the moment of saving), not the evaluation ε — evaluation games are always played greedily,
 at ε = 0. Seventy percent of draws is “not losing”; “winning” comes with volume. And do not confuse two
 things. The trained net is below the zero net (which is deterministic and already plays a strategy) — and
