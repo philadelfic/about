@@ -1037,7 +1037,7 @@
               "links": []
             }
           },
-          "lessons": 13
+          "lessons": 16
         },
         {
           "student": "Гришин П.",
@@ -1293,7 +1293,7 @@
               "links": []
             }
           },
-          "lessons": 5
+          "lessons": 10
         },
         {
           "student": "Мусаелян Я.",
@@ -1549,7 +1549,7 @@
               "links": []
             }
           },
-          "lessons": 18
+          "lessons": 29
         },
         {
           "student": "Лопаткин Д.",
@@ -1789,7 +1789,7 @@
               "links": []
             }
           },
-          "lessons": 5
+          "lessons": 25
         },
         {
           "student": "Палаткин К.",
@@ -3009,7 +3009,7 @@
               "links": []
             }
           },
-          "lessons": 0
+          "lessons": 8
         },
         {
           "student": "Соколов А.",
@@ -3253,7 +3253,7 @@
               "links": []
             }
           },
-          "lessons": 13
+          "lessons": 23
         },
         {
           "student": "Карнаков Н.",
@@ -4958,7 +4958,7 @@
               "links": []
             }
           },
-          "lessons": 10
+          "lessons": 22
         },
         {
           "student": "Путилин Д.",
@@ -5210,7 +5210,7 @@
               "links": []
             }
           },
-          "lessons": 13
+          "lessons": 24
         },
         {
           "student": "Гуреева А.",
@@ -5466,7 +5466,7 @@
               "links": []
             }
           },
-          "lessons": 14
+          "lessons": 19
         },
         {
           "student": "Ворошилов К.",
@@ -5710,7 +5710,7 @@
               "links": []
             }
           },
-          "lessons": 20
+          "lessons": 24
         },
         {
           "student": "Фоменков М.",
@@ -7666,7 +7666,7 @@
               "links": []
             }
           },
-          "lessons": 0
+          "lessons": 17
         },
         {
           "student": "Кряж В.",
@@ -8400,7 +8400,7 @@
       "name": "без группы",
       "rows": [
         {
-          "student": "Сяпин Е.",
+          "student": "Саяпин Е.",
           "points": {
             "l2": 0,
             "l3": 0,
@@ -8637,7 +8637,7 @@
               "links": []
             }
           },
-          "lessons": 0
+          "lessons": 3
         },
         {
           "student": "Попов Н.",
@@ -9121,7 +9121,7 @@
               "links": []
             }
           },
-          "lessons": 5
+          "lessons": 12
         },
         {
           "student": "Курихин М.",
