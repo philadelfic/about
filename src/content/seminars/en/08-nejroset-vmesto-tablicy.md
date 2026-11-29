@@ -2,7 +2,7 @@
 number: 8
 title: "A net instead of a table: DQN on chess"
 summary: "A session about a replacement: value stops being stored and starts being predicted. We started with the table — how it is built inside, how the agent comes for an estimate and how it writes changes, how a trained table is saved into a file (pickle) and why for a net people save weights, not examples (torch.save, a checkpoint). Then a talk about a neural network in general: a neuron as a weighted sum with a threshold, a layer and a perceptron, why depth is needed, how the number of layers is chosen. Then we weighed the tables of three games against 54 600 parameters of a net (saper 64 923 pairs, tic-tac-toe 5 478 positions, chess of the order of 10⁴⁷) and counted the main number of the session: out of 376 431 pairs “position, move” in 50 random games only 2 667 repeated, that is 0.7 %. A table dies in chess not from memory but from the absence of repeats. We assembled the MDP of chess from env.py — state 8 × 8 × 14, actions 4 672 = 64 × 73 with a mask, reward +1 / −1 / 0 and −0.005 per move, two early-exit rules — and replaced one line: it was self.table[(s, a)], it became self.net(state_tensor). What was added are the three supports of DQN: a buffer of 100 000 steps, a target net copied every 500 steps, ε from 0.3 to 0.01. Every pair trained its own net for 100 games (about 144 seconds), played against its own net and against ours — trained on 10 000 games, 64 wins and 700 draws out of 1 000 against a random player — and received the lab: a net on tic-tac-toe, no fewer than 90 % wins over 1 000 games."
-date: "24.11.2026 · 28.11.2026"
+date: "24.11.2026 · 27.11.2026"
 covered:
   - "Opened with the question of session seven: why the table in saper does not converge to 100 % — it is not Markov, one picture hides several mine placements"
   - "Said why chess today: there are of the order of 10⁴⁷ positions, a table of that size fits into no memory — so what is left is predicting"
@@ -23,7 +23,7 @@ covered:
   - "Handed out the lab: only env.py is ready, the rest is written by the students; the criterion is no fewer than 90 % wins against a random player over 1 000 games, the deadline — 01.12 / 04.12"
 tasks:
   - title: "Task 1. What we pay for predicting"
-    text: "The tabular track: a table of values, TD(0) from self-play experience, canonisation over the eight symmetries, tuning of α and ε; the environment env.py and the position counter are ready, you write the rest. Deadline — 01.12 / 04.12.2026. A network instead of a table is optional, a separate track in the same archive."
+    text: "In class the net was assembled on chess; at home it is the same replacement on a small game: tic-tac-toe 3 × 3, the value is predicted by a net instead of stored in a table. What exactly is submitted, the acceptance criterion and the deadlines are on the lab 1 page: the tabular TD(0) is the mandatory part there, the net instead of a table is an optional bonus track."
     answer: "The first price is approximation: a net is wrong where a table would be exact. The second is that training became more capricious — hence the buffer, the target net and the ε schedule. The third is computation at every step: instead of reading a dictionary by key there is a forward pass over 4 672 outputs. And in chess the replacement has a second bottom: there was nothing to store — out of 376 431 pairs “position, move” only 2 667 repeated, 0.7 %. A table learns on the second visit of a pair, and there is almost no second visit."
   - title: "Task 2. Where the 73 ways to move come from"
     text: "The output of the net is 4 672 numbers: 64 cells “from” times 73 ways to move. Break 73 into parts and explain why one format covers all moves without special cases."
@@ -90,11 +90,49 @@ materials:
     href: "/files/course/rl/sem8/count_repeats8.py"
   - title: "Deck of the session, group М80-203СВ-25 (24.11.2026) — PPTX, in Russian"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
-  - title: "Deck of the session, group М80-202СВ-25 (28.11.2026) — PPTX, in Russian"
-    href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-202-28.11.2026.pptx"
+  - title: "Deck of the session, group М80-202СВ-25 (27.11.2026) — PPTX, in Russian"
+    href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-202-27.11.2026.pptx"
   - title: "Webinar on the topic of the session — recording (external link, dion.vc)"
     href: "https://dion.vc/video/ed2c7f31-7200-4272-934d-f0ba889b89cc"
 ---
+
+## How to read this page
+
+The session took place on 24 November (group М80-203СВ-25) and 27 November (group М80-202СВ-25). Ninety minutes, five blocks: a bridge from session seven and a map of tools, the MDP of chess from `env.py`, “how to train and how a net differs from a table”, training and two duels, the summary and the handout of the lab. There was a lot of new material, and some questions were left without an answer in the room — this page exists so that they can be worked through calmly.
+
+**What should become clear after reading.** How a table of values differs from function approximation, and why in chess a table fails not because of memory but because of the absence of repeats. How to assemble the MDP of chess from `env.py`: state 8 × 8 × 14, actions 4 672 = 64 × 73 with a mask, the reward and the early exit. What exactly changes in the code when a table is replaced by a net — one line. How DQN training is organised: the experience buffer, the target net, the ε schedule, the semi-gradient step. How to read the numbers of the session: 29.0 % for the zero net, 4.4 % and 6.4 % after training, what those percentages mean and why loss and playing strength are different metrics.
+
+**What is core here and what is extra.** The core course is the MDP, a table versus approximation, the repeatability of states and generalisation, Monte Carlo versus TD, the meaning of replacing a table with a value function. All of that is needed for the exam and for the lab. The internals of neural networks — a neuron, a perceptron, layers, where to compute (CPU, GPU, Colab), how the graphics bridge works and how to export weights to C — are marked as **extra practical material**: they help with similar tasks later, but they do not add a new mandatory volume for the exam.
+
+### Route “Review in 5–10 minutes”
+
+For those who were in class and want a refresher. Read in order, one or two minutes per item:
+
+1. The backbone of the session — one phrase and one change in the code: it was `self.table[(s, a)]`, it became `self.net(state_tensor)`; training stayed the same TD update → [What we did in this session](#what-we-did-in-this-session).
+2. Why a table dies in chess: repeats of “position, move” pairs are 0.7 % (2 667 out of 376 431), and a table learns on a repeated visit → [No repeats: 0.7 %](#no-repeats-07).
+3. The three supports of DQN and what each breaks: a buffer of 100 000 steps, a target net copied every 500 steps, ε from 0.3 to 0.01 → [The TD formula and three supports](#the-td-formula-and-three-supports).
+4. What the ladder shows: 29.0 % for the zero net (55.5 % counting draws as half a point), 4.4 % after a thousand games, 6.4 % after ten thousand — training is still worse than the zero net, and that is the price of the start → [The ladder: 29.0 % → 4.4 % → 6.4 %](#the-ladder-290-44-64).
+5. Loss is not a measure of playing strength: the window minimum 0.0150 at game 3 020, the maximum 15.4072 at 9 220, the cause of the jump is unknown, two hypotheses are open → [The loss curve and the jump at 3 020](#the-loss-curve-and-the-jump-at-3-020).
+6. What to take into the lab: a net on tic-tac-toe, the criterion of at least 90 % wins over 1 000 games, the deadlines are on the lab page → [The link to lab 1](#the-link-to-lab-1).
+
+### Route “Go through the session in full”
+
+For those who were absent, and for those who want to go through it again. Follow the page top to bottom: each block relies on the previous one.
+
+1. [What we did in this session](#what-we-did-in-this-session) — the order of blocks and the main idea.
+2. [Why we translate everything into numbers](#why-we-translate-everything-into-numbers) and [notation](#notation-used-below).
+3. The table: [saving what is trained](#saving-what-is-trained-the-table-goes-into-a-file), [how it keeps information](#how-the-table-keeps-information-and-how-the-agent-uses-it), [why not everything fits](#why-not-everything-fits-into-a-table), [how many records three games have](#how-many-records-three-games-have), [no repeats](#no-repeats-07), [when a table, when a net](#when-a-table-when-a-net).
+4. Extra: [what a neural network is](#extra-what-a-neural-network-is) — can be read later, it does not affect the core.
+5. [The MDP of chess: four pieces from env.py](#the-mdp-of-chess-four-pieces-from-envpy) — state, actions, reward, early exit.
+6. [One line instead of a table](#one-line-instead-of-a-table), [the TD formula and three supports](#the-td-formula-and-three-supports), [Monte Carlo versus TD](#monte-carlo-versus-td-γ-099).
+7. [Let us train](#let-us-train-a-hundred-games-and-an-honest-frame), [the ladder](#the-ladder-290-44-64), [the loss curve](#the-loss-curve-and-the-jump-at-3-020), [two duels](#two-duels-your-own-net-and-our-10000).
+8. [How to repeat the experiments at home](#how-to-repeat-the-experiments-at-home) — nine steps with commands.
+9. [Students’ questions and answers](#students-questions-and-answers), [self-check tasks](#self-check-tasks).
+10. [The link to lab 1](#the-link-to-lab-1).
+
+## The map of the full walkthrough
+
+Further on the page follows the session itself, but with the places the room lacked: students’ questions are collected in a separate section, home experiments are a step-by-step instruction, and open questions are separated from established facts. The sections about the internals of neural networks are marked as extra.
 
 ## What we did in this session
 
@@ -299,15 +337,17 @@ nothing to remember — every position is new. That is why it is not “inconven
 The matrix of three rows assembles itself. A table is the memory of what has been seen: it accumulates
 only what it has already met. Tic-tac-toe — 765 positions, you see them again and again, the table
 fills up and converges. Saper — 64 923 pairs, repeats exist, the table works. Chess — you will not see
-a position twice, there is nothing to remember, what is left is predicting.
+almost never a position twice, there is nothing to remember, what is left is predicting.
 
 Hence the point the whole session was built around: sometimes, apart from a neural net, there is no way
-to learn at all. Not “more convenient” — there is no other way. A net is not smarter than a table; it
+to learn at all. Not “more convenient” — a table lacks repeated visits, so approximation is needed, and a neural net is one of the possible ways. A net is not smarter than a table; it
 covers what a table cannot even store. We pay with accuracy and get coverage.
 
 And one more warning: the saper Q table cannot be reused here — the files and the environment differ.
 
-## What a neural network is
+## Extra: what a neural network is
+
+> **Extra material.** This block helps to read the code and to understand what happens inside a net, but it does not add a new mandatory volume for the exam: the exam asks about function approximation, not about the internals of layers.
 
 Now — about the net itself, without chess and without our task: what it is made of, why its “memory”
 is numbers and why it is saved into a file.
@@ -521,7 +561,7 @@ $$
 Q(s,a) \leftarrow Q(s,a) + \alpha\,\big(y - Q(s,a)\big)
 $$
 
-Without three supports training does not converge. The first is the experience buffer of the last
+The buffer, the target net and the ε schedule improve the stability of DQN, but they are not a universal guarantee of convergence. The first is the experience buffer of the last
 hundred thousand steps: without it consecutive moves are correlated and the net learns one path, not
 the game. The second is the target net, a frozen copy of the weights rewritten every five hundred
 steps: without it the target is computed by the same net we are editing and runs away at every step.
@@ -541,7 +581,7 @@ exists.
 ### Monte Carlo versus TD: γ = 0.99
 
 Why not wait for the end of the game, as Monte Carlo does? A game is dozens of moves, the reward
-arrives at the very end; Monte Carlo would get one training signal per game. TD learns at every step:
+arrives at the very end; Monte Carlo gets one final return per episode, and it can be used to update all visited states. TD allows the estimate to be updated at every step:
 we received a reward, added the estimate of the next position — and corrected at once.
 
 The price for frequency is bootstrapping: the target is computed by the same net, so the error can run
@@ -596,9 +636,10 @@ has been learnt depends on how much exploration the training went through). A ca
 covered by the moment of saving), not the evaluation ε — evaluation games are always played greedily,
 at ε = 0. Seventy percent of draws is “not losing”; “winning” comes with volume. And do not confuse two
 things. The trained net is below the zero net (which is deterministic and already plays a strategy) — and
-by points it is below a random player too: random against random gives about 12 % wins and 51 % of
-points (24 / 156 / 20 over two hundred games, seed 1042, under the rules of our environment), while the
-ten-thousand net has 6.4 % wins and 41.4 % of points. So “below” is literal: we broke a ready strategy and
+by points it is below a random player too: the ten-thousand net has 6.4 % wins and 41.4 % of points, so by
+points it has not yet overtaken even a random player. The exact number for “random against random” is not
+recorded in the protocols of sessions seven and eight: if it is needed for a report, it has to be measured
+the same way (seed 1042, 200 games, the rules of `env.py`), not taken from this text. So “below” is literal: we broke a ready strategy and
 are building our own, and at a tenth of the schedule it has not yet overtaken even a random player. The
 zero net remains an awkward but legitimate reference point.
 
@@ -666,67 +707,6 @@ person at the mouse decides.
 It is not a grandmaster. But it does not drag the queen under attack and it takes a hanging pawn — this
 is not a coincidence, these are learned values.
 
-## The lab: a net on tic-tac-toe
-
-In class the net was assembled on chess — in the lab you assemble it yourself on tic-tac-toe 3 × 3.
-The statement is mandatory — the work is not accepted without it: state — nine numbers from the side
-to move (1 — our mark, −1 — the opponent’s, 0 — empty), action — the number of a free cell 0–8, reward
-+1 for a winning move, 0 for a draw and for intermediate moves, γ = 1 with a justification: a game is
-finite and no longer than nine moves. One net plays both sides, because the observation is always from
-the side to move — the same logic as the thirteenth channel “side to move” in chess.
-
-Only the environment `env.py` is ready: the board, a move, a win on eight lines, a draw, rendering. The
-rest — `network.py`, `agent.py`, `train.py`, `eval.py`, `report.md` — is written from scratch, with no
-gaps with options. The order of work from the class is the model: environment, training, evaluation.
-
-The acceptance criterion is one: no fewer than 90 % wins against a random opponent over 1 000 games,
-seed 1042, the side of the agent alternating, the agent playing greedily. Your `eval.py` with this seed
-must reproduce the stated number. The protocol is fixed: seed 1042, the side of the agent alternating
-from game to game, the opponent moving uniformly at random from the free cells, the agent playing
-greedily (ε = 0).
-
-Two things about acceptance that are usually asked. The criterion is pure wins (`win_rate`), not points
-with draws: `score_rate` is useful in the report, but ≥ 90 % counts wins. And about the size of the net:
-in tic-tac-toe hundreds of parameters are enough because there are 5 478 positions (765 after
-symmetries) and they repeat — not because the task is “simpler”; in chess the same 54 600 parameters give
-6.4 %, because repeats there are 0.7 %.
-
-The zero net in tic-tac-toe, when Q values are equal, takes the first free cell by index — the top-left
-corner; that is its baseline. The first bug you will hit: you must not put a transition with a mask of
-minus infinities into the buffer — `−∞ · 0` gives `NaN`, and `max` over an empty list of legal moves
-fails. That is why for a terminal transition the target is `y = r` and no mask is built for it.
-
-Mandatory studies: a learning curve with at least five points; a comparison with the tabular solution of
-session seven by the same protocol (this is the mandatory baseline — the report must contain the row you
-compare the net with); one hyperparameter of your choice — before and after, two curves on one plot.
-Training a net is stochastic, so no fewer than three runs, and the report gives the median.
-
-Canonicalisation is not a formality here: the tabular solution needs it — eight symmetries of the square
-collapse 5 478 positions into 765 — while the net does not: it sees similar positions as similar. That
-difference is the subject of the work.
-
-Warmup is not decoration: the buffer has to collect transitions, otherwise the first batches are almost
-identical and the gradient step takes the weights in a random direction. That is why the first 1 000
-steps only fill the buffer.
-
-Read the files of the session in the order `env.py → network.py → replay.py → agent.py`: environment,
-then net, then buffer, then the agent that joins them. Any tool is fine: PyTorch, NumPy, CPU, Mac, Colab. The criterion does not depend on the tool; the
-reference size of the net in the lab is of the order of hundreds of parameters, and NumPy is quite
-enough. A bonus for
-the brave — export the weights to `weights.bin` and do the forward pass in pure C: multiply by the
-matrix, relu, mask the legal moves, argmax over the first maximum.
-
-The deadline is before session nine: group М80-203СВ-25 — 01.12.2026, group М80-202СВ-25 — 04.12.2026.
-One retake — before session eleven: 15.12.2026 (group 1) and 18.12.2026 (group 2). Submission is a file
-into the chat, without an oral defence: the report, the code and the log are read. Questions about
-submission are better asked now than at the deadline. The saper table cannot be reused: the files and
-the environment differ.
-
-What comes next: table → net (this work) → critic, “actor–critic” — a bonus file and five minutes in the
-summary of session nine → Gymnasium and production frameworks in session twelve. The debrief of the exit
-question opens session nine. This page covers two exam questions: 22 (function approximation with neural
-nets) and 17 (Monte Carlo versus TD).
-
 ## What to take away
 
 1. Everything the agent compares and learns from is numbers: comparison needs order, the TD error is
@@ -749,38 +729,67 @@ approximation); the original DQN paper is Mnih et al., 2015 (“Human-level cont
 reinforcement learning”); the move encoding and the general scheme — Silver et al., 2017 (AlphaZero).
 The course follows the first two; the third is for those interested in how it looks at industrial scale.
 
-## How to repeat it at home
+## How to repeat the experiments at home
 
-The code and the duel are in the archive `chess-pack-s8.zip`: inside are `chess_rl/`, the graphical
-board, the bridge `duel_gui8.py` and a copy of the 10 000-game checkpoint. Install everything at once —
-three libraries and the duel window:
+Nine steps, in order: each relies on the previous one. All you need is the archive `chess-pack-s8.zip` (it is also in the “Materials” panel at the bottom of the page) and three libraries.
+
+**Step 1. Download the archive and install the dependencies.** Unpack the archive, go into the `chess_rl` folder and install the packages.
 
 ```bash
 pip install torch chess numpy "pygame==2.6.1"
 ```
 
-The first command is the same for everyone — a self-test of the pack, we expect `ok`:
+*Expected:* the installation finishes without errors. *Typical mistake:* `pip` from another Python (`python3 -m pip install …` is safer), or no permissions — then use a virtual environment: `python3 -m venv .venv && source .venv/bin/activate` (Windows: `.venv\Scripts\activate`).
+
+**Step 2. Run the selftest.** One command that checks the environment, the net, the buffer and the export.
 
 ```bash
 python chess_rl.py --selftest
 ```
 
-Then training your own net and evaluation:
+*Expected:* lines `[1]`…`[5]` and `ok` at the end. *Typical mistake:* `ModuleNotFoundError: chess` or `torch` — go back to step 1; `assert legal moves at the start 20` — `env.py` is broken, take the file from the archive again.
+
+**Step 3. Check the 20 legal opening moves and the action encoding.** The same selftest does it: item `[1]` prints “20 legal moves” and the observation shape `(14, 8, 8)`, item `[2]` runs the roundtrip “move → index → the same move” over the legal moves of several positions, including en passant and promotions.
+
+```bash
+python chess_rl.py --selftest | head -5
+```
+
+*Expected:* `[1] starting position: 20 legal moves, observation (14, 8, 8)`; `[2] encoding 4672 = 64x73: roundtrip …`. *Typical mistake:* the roundtrip fails — someone edited `move_to_index`/`index_to_move` in `env.py`; restore the original.
+
+**Step 4. Evaluate the zero net.** The baseline: an untrained net against a random player.
+
+```bash
+python chess_rl.py --eval
+```
+
+*Expected:* about 29 % wins and 55.5 % of points counting draws as half a point over 100 games at seed 1042; the net is deterministic and always opens `b1c3`. *Typical mistake:* very different numbers — check that no checkpoint was loaded (there must be none for the zero net) and that `--games` was not changed.
+
+**Step 5. Train your own net on 100–200 games.** A hundred games take about 144 seconds on the reference machine.
 
 ```bash
 python chess_rl.py --train --episodes 100 --checkpoint-every 100 --seed 7
-python chess_rl.py --eval
+```
+
+*Expected:* `runs/checkpoint_00100.pt` appears, the log records the seed and the machine. *Typical mistake:* training takes hours — you are on a slow laptop (see the warning below) or forgot `--episodes`.
+
+**Step 6. Evaluate your net and compare it with the baseline.**
+
+```bash
 python chess_rl.py --eval --checkpoint runs/checkpoint_00100.pt --games 100
 ```
 
-The repeat counter on your own numbers:
+*Expected:* the number of wins, points and the time. **Important:** after a short training the win rate will almost certainly be **worse** than the zero net (in the session: 4.4 % after 1 000 games and 6.4 % after 10 000 against 29.0 % for the zero net). This is not a breakage: we broke the deterministic “first legal” strategy and are building our own, and ten thousand games are a tenth of the schedule. *Typical mistake:* comparing runs with different numbers of games or different seeds — only the same protocol is comparable (100 games, seed 1042, colours alternate, ε = 0).
+
+**Step 7. Run the repeat counter.** It shows why a table does not work in chess.
 
 ```bash
 python count_repeats8.py --games 50 --seed 1042
 ```
 
-Duels: against our net — with no arguments (the 10 000 checkpoint is taken by default), against your own
-— point to your checkpoint; in Colab there is no window, so we play in text:
+*Expected:* about 376 431 meetings of “position, move” pairs, 373 764 unique, 2 667 repeats (0.7 %). *Typical mistake:* too few games — there will be even fewer repeats; the picture does not change, but the numbers will not match the protocol.
+
+**Step 8. Play through the GUI or ASCII.** The duel window needs `pygame`; in Colab there is no window — play in text.
 
 ```bash
 python duel_gui8.py --duel
@@ -788,5 +797,69 @@ python duel_gui8.py --duel --checkpoint chess_rl/runs/checkpoint_00100.pt
 python chess_rl/chess_rl.py --vs --checkpoint chess_rl/runs/checkpoint_00100.pt
 ```
 
-Details are in the “README-duel” next to the archive: installation on Windows, Mac and Colab, the modes
-`--no-animation` and `--color black`, and what to do if the bridge does not start.
+*Expected:* a window with the board opens, an illegal click is not applied; in ASCII the moves are typed. *Typical mistake:* `pygame` does not install on Python 3.13 — use 3.11/3.12 or play in ASCII.
+
+**Step 9. Optional: the loss jump and weight export.** The first is research (two hypotheses below, in the self-check section), the second is an extra opportunity, not a part of the assessed lab.
+
+```bash
+python chess_rl.py --export
+```
+
+*Expected:* the file `weights.bin`; it can be read in the C interface — matrix multiplication, `relu`, the legal mask, `argmax`. *Typical mistake:* mixing up the order of the weights (it is defined in `network.py`) — then C and Python give different answers on the same position.
+
+> **Two warnings, so you do not look for a mistake where there is none.** A short training can **worsen** the win rate — that is expected (step 6). And on another computer the numbers can differ even with the same seed: the trajectory depends on the machine and the threads. In the session the same game on two machines gave loss 0.034 versus 0.035 and length 228 versus 198; on one machine it reproduces, on different ones it does not. That is why the report records the seed **and** the machine.
+
+## Students’ questions and answers
+
+Here are the questions that were discussed in the session and after it: some come from the preparation list for the class (it was made for specific slides), some from the review of this page after the session. **I do not have the full list of questions from the room and the chat** — if any are left unanswered, send them and I will add them with an answer or an honest status.
+
+| Question | Answer | Details |
+|---|---|---|
+| Why 73 planes and not simply “from — to”? | “From-to” plus an extension for promotions is possible. Planes are the AlphaZero standard: one format covers all moves without special cases: 56 sliding + 8 knight + 9 promotion. | [Actions: 4 672 = 64 × 73 and the mask](#actions-4-672-64-73-and-the-mask) |
+| Why γ = 0.99 if saper had 1? | In saper the episode is short, there is nothing to discount. In chess games are long, and the target for Q is computed by the same net (bootstrapping): a slightly shortened horizon does not let the error run away along long chains. It is one more stability safeguard, next to the buffer and the target net. | [The TD formula and three supports](#the-td-formula-and-three-supports) |
+| Did training make the net worse than random? | By clean wins — 6.4 % after 10 000 games, by points — 41.4 %, while the zero net has 29.0 % and 55.5 %. But 10 000 is a tenth of the schedule, and the training ε is still 0.27: we broke a ready deterministic strategy and are building our own. 70 % of draws means “not losing”; “winning” comes with volume. | [The ladder: 29.0 % → 4.4 % → 6.4 %](#the-ladder-290-44-64) |
+| Why a buffer, can we not learn at once? | Consecutive moves are correlated: the net would learn one sequence, not the game. The buffer and random batches break that link. | [The TD formula and three supports](#the-td-formula-and-three-supports) |
+| Will a GPU speed it up a lot? | We did not measure it for our net and will not promise: 54 600 parameters, both runs of the session went on the CPU. A GPU card pays off on bigger nets and data. **There is no definite answer yet** — measure it on your machine and put it in the report: that is an honest research line. | [Where to compute: CPU, GPU, Colab](#where-to-compute-cpu-gpu-colab) |
+| Is PyTorch mandatory? And how to save what is trained? | No: even NumPy by hand — the criterion is one, wins. Saving is not a dogma: `pickle` for the Q table, `torch.save` for weights; the memory of a net is in the weights, hence the weights file. | [Saving what is trained](#saving-what-is-trained-the-table-goes-into-a-file), [Weights are the memory](#weights-are-the-memory) |
+| How long to train, and will we make it? | 100 games — about 144 s, 200 — 299 s on the reference machine; 1 000 — 1 157 s, almost twenty minutes, so a thousand is homework. **Caveat:** the ×1–×5 estimate for student laptops was not measured in class — it is a hypothesis, not a fact. | [Let us train](#let-us-train-a-hundred-games-and-an-honest-frame) |
+| Can I play against my own net at home? | Yes: the archive and the bridge give both your net and our 10 000 checkpoint; the commands are in step 8. | [How to repeat the experiments at home](#how-to-repeat-the-experiments-at-home) |
+| Is the GUI an RL environment? | No: the window has neither rules nor reward; the rules and the net live in the backend (`python-chess` + `chess_rl`), an illegal click is simply not applied. Our environment is `env.py`. | [Two duels](#two-duels-your-own-net-and-our-10000) |
+| Why 29 % for the zero net and why exactly the same number for the neighbour? | With equal Q the first legal move by index is chosen — that is already a fixed strategy, and a random opponent sometimes destroys itself. The number is reproducible: seed 1042 and a deterministic zero net. | [The ladder: 29.0 % → 4.4 % → 6.4 %](#the-ladder-290-44-64) |
+| Why does the same seed not give the same trajectory on different machines? | Threads, the order of operations and the hardware affect floating-point arithmetic: on one machine it reproduces, on different ones it does not. That is why the log records the seed and the machine. | [The loss curve and the jump at 3 020](#the-loss-curve-and-the-jump-at-3-020) |
+| What exactly do the 0.7 % repeats show? | That a table cannot learn in chess: TD changes the estimate of a pair on a repeated visit, and a repeat is rare. From this one **cannot** conclude that “a table is useless in general”: tic-tac-toe has 765 positions and many repeats, and there the table converges. | [No repeats: 0.7 %](#no-repeats-07) |
+| Does a loss jump mean training is broken? | No. Loss is not a measure of playing strength: what grows may be the scale of Q itself, not the error of skill. The cause of the jump is unknown: it coincided with the junction of two training sessions, but coincidence is not a cause. Two hypotheses and a way to check are in the tasks. | [The loss curve and the jump at 3 020](#the-loss-curve-and-the-jump-at-3-020) |
+
+## Self-check tasks
+
+Nine tasks with answers are in the **[“Questions”](#questions)** panel below this page: they cover the price of prediction, the 73-plane encoding, the mask, γ, the three supports, 29 % for the zero net, the fall of the win rate, the death of the table and the loss jump. Read a question, answer it yourself, then open the answer: if your answer differs, follow the link in the text back to the explanation rather than to the ready wording.
+
+**Open research — there is no correct answer here.** These are not tasks with an answer at the end, but work for the report:
+
+1. **Why did the loss jump coincide with the junction of sessions?** Check: an uninterrupted run of 10 000 games and a comparison of the shape of the curve with what was seen.
+2. **Does the scale of Q drift?** Check: replay the checkpoints at 3 000, 6 000, 8 000 and 10 000 games, logging the maximum absolute value of Q on the same positions.
+
+## Further materials and research
+
+This block is **extra**: it helps with similar tasks later and is not part of the mandatory volume.
+
+- **Theory.** Sutton and Barto: chapter 6 (TD learning) and chapter 9 (function approximation) — the course follows them.
+- **The original paper.** Mnih et al., 2015, “Human-level control through deep reinforcement learning” — where the buffer, the target net and the ε schedule come from.
+- **Industrial scale.** Silver et al., 2017 (AlphaZero) — the same idea plus Monte Carlo tree search and orders of magnitude more parameters; useful so as not to confuse our training DQN with AlphaZero.
+- **Tools.** PyTorch, NumPy, CPU, Mac, Colab — the criterion does not depend on the tool; the reference size of the net in the lab is of the order of hundreds of parameters, and NumPy is enough. The internals of neural networks, layers and the choice of where to compute are in the [extra section](#extra-what-a-neural-network-is).
+- **Graphics and the duel.** The bridge `duel_gui8.py`: the window draws the board, the rules and the net live in the backend; in Colab there is no window, only ASCII `--vs`.
+- **Export to C.** `weights.bin` and a forward pass in pure C (matrix multiplication, `relu`, the mask, `argmax`) — an **extra opportunity, not a part of the assessed lab**: interesting, but it adds no points and is not required.
+- All files, the decks of both groups and the webinar recording are in the **[“Materials”](#materials)** panel at the bottom of the page.
+
+## The link to lab 1
+
+In the session lab 1 was handed out: a net instead of a table on tic-tac-toe 3 × 3. **The current statement, the file set, the criterion and the deadlines are on the [lab 1 page](/en/students/mai/rl/labs/01-krestiki-noliki/)**; here is only what links it to the session.
+
+- **Tabular TD(0) is the mandatory part of the work:** a table of values, TD(0) from self-play experience, canonisation over the eight symmetries, tuning of α and ε.
+- **A net instead of a table is an optional bonus track** in the same set: the same game, the value is predicted by a net, the criterion is at least 90 % wins against a random player over 1 000 games, seed 1042, the side alternates, the agent plays greedily (ε = 0).
+- **Current deadlines:** submission by **08.12.2026**, a retake until the end of **13.12.2026**.
+
+Three pitfalls from the session that save an evening: a transition with a mask of minus infinities must not go into the buffer (`−∞ · 0` gives `NaN`, and `max` over an empty list fails), so for a terminal transition the target is computed as `y = r`; the first 1 000 steps only collect transitions, otherwise the first batches are almost identical; the files are read in the order `env.py → network.py → replay.py → agent.py`.
+
+> **History, not current conditions.** In the session itself the deadlines were announced differently: group М80-203СВ-25 — by 01.12.2026, group М80-202СВ-25 — by 04.12.2026, a retake — by 15.12.2026 (group 1) and 18.12.2026 (group 2). Those dates are replaced by the current ones above; the old ones remain only as a record of what was said in the room.
+
+What comes next: table → net (this work) → critic, “actor–critic” — a bonus file and five minutes in the summary of session nine → Gymnasium and production frameworks in session twelve. The debrief of the exit question opens session nine. This page covers two exam questions: 22 (function approximation with neural nets) and 17 (Monte Carlo versus TD).
