@@ -9,6 +9,8 @@ where:
     href: "/students/mai/rl/topics/01-oblast-primenimosti/#три-парадигмы-обучения"
   - title: "Тема 01. Когда RL действительно нужен"
     href: "/students/mai/rl/topics/01-oblast-primenimosti/#когда-rl-действительно-нужен"
+  - title: "Семинар 1. Где это применяют"
+    href: "/students/mai/rl/seminars/01-agent-i-sreda/#где-это-применяют"
 ---
 
 ## Что это
