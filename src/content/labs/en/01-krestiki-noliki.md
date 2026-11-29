@@ -77,7 +77,7 @@ The convention is the same for everyone: a position is a string of nine characte
 | "Position and move" pairs over non-terminal ones | 16 167 | a position plus every free cell |
 | Pairs after symmetries | 3307 | a position with the move cell marked, the minimum over the eight |
 
-All four numbers are printed by `count_positions.py`. Your table after training must hold **about 765 records**: noticeably more means the canonisation is not applied when writing, noticeably fewer means you are losing positions.
+All four numbers are printed by `count_positions.py`. The table holds **non-terminal** positions: after symmetries there are 627 — that is the expected size. The number 765 is all positions including terminal ones; terminal ones are not put into the table, their value is known from the outcome.
 
 ## What to write
 
@@ -153,13 +153,13 @@ Save the tables for every point: the dictionary plus the parameters of the run (
 
 The package is one folder: `env.py` and `count_positions.py` as issued, your own code (canonisation, agent, run, evaluation — you name the files), the **filled [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md)** — the report and the checklist are inside — `run_log.jsonl`, the folder `runs/` with the saved tables and `plots/` with the curves. What exactly is checked and against which points is there too, in the section "What is submitted".
 
-**Deadline.** **By 08.12.2026, all groups** (moved by the decision of 29.11.2026). The form of submission is a file in the chat, there is no oral defence: the report, the code and the log are read.
+**Deadline.** **By 08.12.2026, all groups** (moved by the decision of 29.11.2026). The form of submission is one archive in the chat, there is no oral defence: the report, the code and the log are read.
 
 **There is no retake**: the work is submitted once, on time.
 
 ## A checklist before sending
 
-- `count_positions.py` prints 5478 / 765 / 16167 / 3307, the table after training holds about 765 records.
+- `count_positions.py` prints 5478 / 765 / 16167 / 3307, the table after training holds 627 non-terminal records.
 - All mandatory points are collected: α — two values against the base, ε — two against the base.
 - The quality is measured against both opponents and in both roles, 100 games each.
 - At least 100 runs per point, the tables carry the median and the IQR, not the mean.
