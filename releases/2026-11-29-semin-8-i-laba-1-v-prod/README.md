@@ -2,8 +2,9 @@
 
 Дата: 29.11.2026. Приёмка О.: «Проверил, все ОК» — выкладываем то, что готовили 28–29.11.
 
-Ветки: dev `bad3ac1` (== test, оба запушены) → `main` `835813f` (снимок дерева dev через
-`git read-tree --reset -u dev`, коммит с сообщением). Push `96dea86..835813f` — Deploy to GitHub Pages.
+Ветки: dev `bad3ac1` (== test, оба запушены, CI dev/test — success) → `main` `835813f` (снимок дерева dev через
+`git read-tree --reset -u dev`, коммит с сообщением). Push `96dea86..835813f` — Deploy to GitHub Pages
+**success** (21:50 МСК).
 
 ## Что вышло на прод
 
@@ -23,6 +24,14 @@
 - `npm test` — 33/33 pass.
 - `npm run build` в контуре test — 106 страниц, чисто.
 - Скан добавленных строк diff main..dev на IP, e-mail, токены, внутренние домены (`.phil`, 192.168.x) — пусто. Репозиторий публичный; данные курса (страницы и файлы) закрыты кодом доступа, в репозитории только хэш.
+
+## Проверка прода (после выкладки)
+
+Все маршруты отдают 200 на https://philadelfic.github.io/about/: главная; `/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/`
+(title «Занятие 8. Нейросеть вместо таблицы: DQN на шахматах»); EN-зеркало семинара 8;
+`/students/mai/rl/labs/01-krestiki-noliki/`; `/students/mai/rl/terms/`; `/students/mai/rl/works/`;
+файлы `files/course/rl/lab1/lab1-starter.zip` (19 286 байт) и `files/course/rl/sem8/chess-pack-s8.zip`
+(675 850 байт).
 
 ## Что осталось
 
