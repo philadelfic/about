@@ -22,6 +22,7 @@ const homework = own(await getCollection('homework'));
 const allLabs = own(await getCollection('labs'));
 const labs = allLabs.filter((item: any) => item.data.issued);
 const seminars = own(await getCollection('seminars'));
+const terms = own(await getCollection('terms'));
 
 const sections = [
   { href: withBase(`${prefix}topics/`), title: t.navTopics, text: t.cardTopics(topics.length) },
@@ -29,6 +30,9 @@ const sections = [
   { href: withBase(`${prefix}labs/`), title: t.navLabs, text: t.cardLabs(labs.length, allLabs.length) },
   { href: withBase(`${prefix}seminars/`), title: t.navSeminars, text: t.cardSeminars(seminars.length) },
   { href: withBase(`${prefix}results/`), title: t.navResults, text: t.cardResults },
+  ...(terms.length > 0
+    ? [{ href: withBase(`${prefix}terms/`), title: t.navTerms, text: t.cardTerms }]
+    : []),
 ];
 ---
 

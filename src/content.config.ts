@@ -52,7 +52,7 @@ const homework = defineCollection({
   }),
 });
 
-/** Лабораторные работы курса: условие, сроки, файлы и пошаговое руководство. */
+/** Лабораторные работы курса: условие, сроки и файлы. */
 const labs = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/labs' }),
   schema: z.object({
@@ -221,4 +221,25 @@ const releases = defineCollection({
   }),
 });
 
-export const collections = { topics, homework, labs, seminars, results, projects, releases };
+/**
+ * Разбор понятий: один термин — одна страница. Короткая строка «по-простому»,
+ * тело с объяснением, «частая путаница» и ссылки «где в курсе».
+ * Группы — блоки курса (основы, оценивание, бандиты, глубокое RL, измерения).
+ */
+const terms = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/terms' }),
+  schema: z.object({
+    title: z.string(),
+    group: z.enum(['osnovy', 'ocenivanie', 'bandity', 'glubokoe', 'izmereniya']),
+    order: z.number().default(100),
+    /** Одна строка «по-простому» — для списка и для шапки страницы. */
+    short: z.string(),
+    /** Частая путаница: с чем этот термин обычно смешивают. */
+    confusion: z.string().optional(),
+    /** Где это разобрано в курсе. */
+    where: z.array(z.object({ title: z.string(), href: z.string() })).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { topics, homework, labs, seminars, results, terms, projects, releases };

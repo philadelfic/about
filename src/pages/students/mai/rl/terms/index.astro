@@ -1,0 +1,63 @@
+---
+/**
+ * Разбор понятий — список: термины по блокам курса, каждый ведёт на свою страницу.
+ * Одна страница на термин, чтобы не было простыни: см. terms/[id].astro.
+ */
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import CourseNav from '../../../../../components/CourseNav.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../../../../data/site';
+import { chrome } from '../../../../../data/course-i18n';
+import { published } from '../../../../../lib/course-lang.mjs';
+import { TERM_GROUPS, termGroupLabel, termGroupOrder, termOrder, termSlug } from '../../../../../lib/terms.mjs';
+
+const lang = 'ru';
+const t = chrome(lang);
+const prefix = 'students/mai/rl/';
+const current = Astro.url.pathname;
+
+const items = published(await getCollection('terms'), lang).sort((a: any, b: any) => {
+  const byGroup = termGroupOrder(a.data.group) - termGroupOrder(b.data.group);
+  return byGroup !== 0 ? byGroup : termOrder(a) - termOrder(b);
+});
+
+const groups = TERM_GROUPS.map((group) => ({
+  key: group.key,
+  label: termGroupLabel(group.key, lang),
+  items: items.filter((item: any) => item.data.group === group.key),
+})).filter((group) => group.items.length > 0);
+
+const total = items.length;
+---
+
+<BaseLayout
+  title={t.termsPageTitle}
+  description={t.termsPageLead}
+  altHref="en/students/mai/rl/terms/"
+>
+  <div class="course">
+    <CourseNav current={current} lang={lang} />
+    <div>
+      <p class="crumbs">{t.termsPageCrumbs}</p>
+      <h1>{t.termsPageTitle}</h1>
+      <p class="lead">{t.termsPageLead}</p>
+      <p class="terms-count">{t.termsPageCount(total)}</p>
+
+      {groups.map((group) => (
+        <section class="terms-group">
+          <h2 id={group.key}>{group.label}</h2>
+          <div class="terms-grid">
+            {group.items.map((item: any) => (
+              <a class="term-card" href={withBase(`${prefix}terms/${termSlug(item.id)}/`)}>
+                <span class="term-card-title">{item.data.title}</span>
+                <span class="term-card-short">{item.data.short}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <p class="terms-note">{t.termsPageNote}</p>
+    </div>
+  </div>
+</BaseLayout>

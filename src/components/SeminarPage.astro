@@ -285,7 +285,11 @@ const toc = [
           {item.data.materials.map((material) => (
             <li>
               {material.href ? (
-                <a href={href(material.href)} target={isFile(material.href) ? '_blank' : undefined}>
+                <a
+                  href={href(material.href)}
+                  target="_blank"
+                  rel={isFile(material.href) ? undefined : 'noopener noreferrer'}
+                >
                   {material.title}
                 </a>
               ) : (

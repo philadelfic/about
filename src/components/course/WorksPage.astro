@@ -28,6 +28,65 @@ interface Props {
 
 const { current, lang = 'ru' } = Astro.props;
 const t = chrome(lang);
+const langEn = lang === 'en';
+
+// Английские подписи работ: короткое имя колонки, название для карточки и подсказка
+// о максимуме. Словарь фиксированный: чего в нём нет, печатаем как в данных (по-русски).
+const workEn: Record<string, { short: string; title: string; hint: string }> = {
+  l2: { short: 'L2', title: 'Homework, lecture 2 — eight-step process', hint: 'max 20' },
+  l3: { short: 'L3', title: 'Homework, lecture 3 — environment model', hint: 'max 20' },
+  l4: { short: 'L4', title: 'Homework, lecture 4 — skeleton in the simulator', hint: 'max 20' },
+  s2: { short: 'S2', title: 'Homework, seminar 2 — maze', hint: 'max 20' },
+  s3: { short: 'S3', title: 'Homework, seminar 3 — multi-armed bandit', hint: 'max 20' },
+  lab: { short: 'Lab-2', title: 'Lab 2 — multi-armed bandit in a moving world', hint: 'max 100' },
+  mdp: { short: 'MDP', title: 'Seminar prep: MDP for tic-tac-toe', hint: 'bonus, max 50, not in Total' },
+};
+
+// Блоки рубрики: те же названия, что лежат в данных проверки. Незнакомое название
+// остаётся русским — непереведённая строка не должна ломать страницу.
+const blockEn: Record<string, string> = {
+  'Определения (агент/среда, действия, шаг, состояние, вознаграждение)':
+    'Definitions (agent/environment, actions, step, state, reward)',
+  'Тип задачи и γ': 'Task type and γ',
+  'Стратегия π': 'Policy π',
+  'Траектория и расчёт G_t': 'Trajectory and computing G_t',
+  'ε-жадная стратегия': 'ε-greedy policy',
+  'Переходы (состояние, действие, исход, новое состояние)': 'Transitions (state, action, outcome, next state)',
+  'Вероятности и сумма = 1': 'Probabilities and the sum = 1',
+  'Награды за исходы': 'Rewards for outcomes',
+  'Нет арифметических ошибок и противоречий': 'No arithmetic errors or contradictions',
+  'Среда и агент, s и a': 'Environment and agent, s and a',
+  'Награда из трёх слагаемых': 'Reward as three terms',
+  'Эпизодичность, γ=0,99 и ε-жадная': 'Episodic task, γ=0.99 and ε-greedy',
+  'Метрики улучшения и почему q нельзя строкой': 'Improvement metrics and why q cannot be a string',
+  'Код: run.py и проверки [ok]': 'Code: run.py and the [ok] checks',
+  'Файлы на месте и пропуски заполнены': 'Files in place and all gaps filled',
+  'Читаемость и комментарии': 'Readability and comments',
+  'update() и act()': 'update() and act()',
+  'Прогон и самопроверки': 'Run and self-checks',
+  'Восемь заданий в task-and-report': 'Eight tasks in task-and-report',
+  'Три вывода с числами': 'Three conclusions with numbers',
+  'Постановка: S, A, P, R, γ': 'Problem setup: S, A, P, R, γ',
+  'Корректность модели (переходы, вероятности ответа соперника, терминальные состояния)':
+    'Model correctness (transitions, opponent response probabilities, terminal states)',
+  'Корректность модели': 'Model correctness',
+  'Выводы и обоснования': 'Conclusions and reasoning',
+  'Оформление и полнота': 'Formatting and completeness',
+  'Код: check.py и прогон': 'Code: check.py and the run',
+  'Пять таблиц: медианы, IQR, своё окно сидов': 'Five tables: medians, IQR, your own seed window',
+  'Двадцать ответов на вопросы': 'Twenty answers to the questions',
+  'Баллы за все занятия семестра': 'Points for all sessions of the semester',
+};
+
+/** Название блока рубрики по-английски; незнакомое — как в данных. */
+const blockLabel = (title: string) => (langEn ? (blockEn[title] ?? title) : title);
+
+// Слова, которые нужны в подсказках и в заголовке карточки.
+const whatFor = langEn ? 'what the points are for' : 'за что баллы';
+const detailsWord = langEn ? 'details' : 'подробности';
+const ofWord = langEn ? 'of' : 'из';
+const sumTitle = (max: number) =>
+  langEn ? `Sum of mandatory works · max ${max}` : `Сумма обязательных работ · максимум ${max}`;
 
 // Проверки на занятиях — колонки общей таблицы работ: по одной на каждую проверку из
 // коллекции results. Строки results подписаны так же, как студенты в таблице («Гришин П.»),
@@ -61,8 +120,8 @@ const checkColumns = checks.map((item) => ({
   /** Ключ работы в таблице и в карточке: check-1, check-2, … */
   key: `check-${item.data.number}`,
   number: item.data.number,
-  short: `З${item.data.number}`,
-  title: `${lang === 'en' ? 'Session' : 'Занятие'} ${item.data.number} · ${item.data.title}`,
+  short: langEn ? `C${item.data.number}` : `З${item.data.number}`,
+  title: `${langEn ? 'Lesson' : 'Занятие'} ${item.data.number} · ${item.data.title}`,
   /** Строки проверки по подписи студента: один студент встречается в группах не больше раза. */
   rows: new Map<string, CheckRow>(
     item.data.groups.flatMap((group) =>
@@ -74,6 +133,10 @@ const checkColumns = checks.map((item) => ({
 const works = data.works;
 const bonus = data.bonus;
 const groups = data.groups;
+
+// Подписи работ для таблицы и карточки: на английской странице — из словаря.
+const worksView = works.map((work) => ({ ...work, ...(langEn ? workEn[work.key] : undefined) }));
+const bonusView = { ...bonus, ...(langEn ? workEn[bonus.key] : undefined) };
 const humanDate = (value: string) => value.split('-').reverse().join('.');
 
 // 0 баллов — это «не сделано»: в таблице ставим тире, чтобы глаз читал пустоту, а не цифру.
@@ -95,11 +158,16 @@ type RowDetails = (typeof groups)[number]['rows'][number]['details'];
 type CellDetail = RowDetails[keyof RowDetails];
 
 // «Занятия» — баллы за работу на семинарах: это не работа из works, максимума у неё нет.
-const LESSONS = { key: 'lessons', short: 'Занятия', title: 'Баллы за работу на занятиях', max: null };
+const LESSONS = {
+  key: 'lessons',
+  short: langEn ? 'Lessons' : 'Занятия',
+  title: langEn ? 'Points for seminar work' : 'Баллы за работу на занятиях',
+  max: null,
+};
 
 const cardWorks: Record<string, { short: string; title: string; max: number | null }> = {
   ...Object.fromEntries(
-    [...works, bonus].map((work) => [work.key, { short: work.short, title: work.title, max: work.max }]),
+    [...worksView, bonusView].map((work) => [work.key, { short: work.short, title: work.title, max: work.max }]),
   ),
   // Проверки занятий — записи без максимума: в карточке «зачёт/незачёт», а не баллы из максимума.
   ...Object.fromEntries(
@@ -110,6 +178,17 @@ const cardWorks: Record<string, { short: string; title: string; max: number | nu
 
 // Пояснение вместо блоков (занятия, проверки) — необязательное поле карточки.
 type CardCell = CellDetail & { note?: string };
+
+/** Ячейка карточки: блоки рубрики по-английски; repeat и ссылки — как в данных. */
+const translateCell = (cell: CellDetail): CellDetail =>
+  langEn
+    ? { ...cell, blocks: cell.blocks.map((block) => ({ ...block, title: blockLabel(block.title) })) }
+    : cell;
+
+const translateDetails = (details: Record<string, CellDetail>): Record<string, CellDetail> =>
+  langEn
+    ? Object.fromEntries(Object.entries(details).map(([key, cell]) => [key, translateCell(cell)]))
+    : details;
 
 const cardCells: Record<string, Record<string, CardCell>> = {};
 groups.forEach((group, groupIndex) => {
@@ -128,8 +207,8 @@ groups.forEach((group, groupIndex) => {
       };
     });
     cardCells[`${groupIndex}-${rowIndex}`] = {
-      ...row.details,
-      lessons: row.details.lessons,
+      ...translateDetails(row.details as Record<string, CellDetail>),
+      lessons: translateCell(row.details.lessons),
       ...checkCells,
     };
   });
@@ -168,6 +247,9 @@ const submittedWorks = sortedRows.reduce(
 
 // Ссылки в карточке лежат относительными путями курса: база портала и язык — здесь.
 const cardData = {
+  lang,
+  // На английской странице текст рекомендации остаётся русским — об этом честно пишем в карточке.
+  repeatNote: langEn ? 'Note: the review comment is in Russian.' : '',
   prefix: withBase(lang === 'en' ? 'en/' : ''),
   works: cardWorks,
   cells: cardCells,
@@ -181,29 +263,40 @@ const cardData = {
 
   <article>
     <p class="muted">{t.courseTitle}</p>
-    <h1>Работы семестра: домашние задания и лабораторные</h1>
-    <p class="lead">
-      Итоги проверки работ за семестр на {humanDate(data.updated)}: баллы за домашние задания, семинарские
-      работы и лабораторную. В «Итого» входят только обязательные работы (до 200 баллов), MDP
-      «крестики-нолики» — отдельный бонус.
-    </p>
+    <h1>
+      {langEn ? 'Semester works: homework and labs' : 'Работы семестра: домашние задания и лабораторные'}
+    </h1>
+    {langEn ? (
+      <p class="lead">
+        Grading results as of {humanDate(data.updated)}: homework, seminar works and the lab. “Total” covers
+        the six mandatory works (max 200); MDP tic-tac-toe is a separate bonus.
+      </p>
+    ) : (
+      <p class="lead">
+        Итоги проверки работ за семестр на {humanDate(data.updated)}: баллы за домашние задания, семинарские
+        работы и лабораторную. В «Итого» входят только обязательные работы (до 200 баллов), MDP
+        «крестики-нолики» — отдельный бонус.
+      </p>
+    )}
 
     {sortedRows.length === 0 ? (
-      <p class="muted">Работы ещё не проверены.</p>
+      <p class="muted">{langEn ? 'No works checked yet.' : 'Работы ещё не проверены.'}</p>
     ) : (
       <>
         <p class="works-count">
-          {studentWord(sortedRows.length)}, из них {submittedWorks} работ сдано · проверено {humanDate(data.updated)}
+          {langEn
+            ? `${studentWord(sortedRows.length)}, ${submittedWorks} works submitted · checked ${humanDate(data.updated)}`
+            : `${studentWord(sortedRows.length)}, из них ${submittedWorks} работ сдано · проверено ${humanDate(data.updated)}`}
         </p>
 
         <div class="works-scroll">
           <table class="results-table works-table">
             <thead>
               <tr>
-                <th title="Номер строки">№</th>
-                <th>Студент</th>
-                <th class="works-group" title={t.navGroup}>Группа</th>
-                {works.map((work) => (
+                <th title={langEn ? 'Row number' : 'Номер строки'}>{langEn ? '#' : '№'}</th>
+                <th>{langEn ? 'Student' : 'Студент'}</th>
+                <th class="works-group" title={t.navGroup}>{langEn ? 'Group' : 'Группа'}</th>
+                {worksView.map((work) => (
                   <th title={`${work.title} · ${work.hint}`}>{work.short}</th>
                 ))}
                 {checkColumns.map((check, checkIndex) => (
@@ -214,15 +307,17 @@ const cardData = {
                     {check.short}
                   </th>
                 ))}
-                <th title={`Сумма обязательных работ · максимум ${maxTotal}`}>Итого</th>
+                <th title={sumTitle(maxTotal)}>{langEn ? 'Total' : 'Итого'}</th>
                 <th
                   class="works-lessons"
-                  title="Баллы за работу на занятиях: сумма за все семинары, в итог не входит"
+                  title={langEn
+                    ? 'Points for seminar work: the sum across all sessions, not included in Total'
+                    : 'Баллы за работу на занятиях: сумма за все семинары, в итог не входит'}
                 >
                   {LESSONS.short}
                 </th>
-                <th class="works-bonus" title={`${bonus.title} · ${bonus.hint}`}>
-                  Бонус {bonus.short}
+                <th class="works-bonus" title={`${bonusView.title} · ${bonusView.hint}`}>
+                  {langEn ? 'MDP bonus' : `Бонус ${bonusView.short}`}
                 </th>
               </tr>
             </thead>
@@ -232,10 +327,10 @@ const cardData = {
                   <td>{index + 1}</td>
                   <td>{row.student}</td>
                   <td class="works-group">{group}</td>
-                  {works.map((work) => (
+                  {worksView.map((work) => (
                     <td
                       class:list={{ 'works-zero': points(row)[work.key] === 0 }}
-                      title={`${work.title} · ${work.hint} · за что баллы`}
+                      title={`${work.title} · ${work.hint} · ${whatFor}`}
                     >
                       <button
                         type="button"
@@ -245,7 +340,7 @@ const cardData = {
                         data-student={row.student}
                         data-points={points(row)[work.key]}
                         aria-haspopup="dialog"
-                        aria-label={`${work.title}: ${points(row)[work.key]} из ${work.max} — за что баллы`}
+                        aria-label={`${work.title}: ${points(row)[work.key]} ${ofWord} ${work.max} — ${whatFor}`}
                       >
                         {cell(points(row)[work.key])}
                       </button>
@@ -271,7 +366,7 @@ const cardData = {
                           data-student={row.student}
                           data-points={status === 'зачёт' ? 1 : 0}
                           aria-haspopup="dialog"
-                          aria-label={`${check.title}: ${checkStatusLabel(status)} — подробности`}
+                          aria-label={`${check.title}: ${checkStatusLabel(status)} — ${detailsWord}`}
                         >
                           {status === 'зачёт' ? (
                             <span class="status status--pass">✓</span>
@@ -284,10 +379,10 @@ const cardData = {
                       </td>
                     );
                   })}
-                  <td class="works-total" title={`Сумма обязательных работ · максимум ${row.max}`}>
+                  <td class="works-total" title={sumTitle(row.max)}>
                     {cell(row.total)}
                   </td>
-                  <td class="works-lessons" title={`${LESSONS.title} · за что баллы`}>
+                  <td class="works-lessons" title={`${LESSONS.title} · ${whatFor}`}>
                     <button
                       type="button"
                       class="works-cell"
@@ -296,12 +391,12 @@ const cardData = {
                       data-student={row.student}
                       data-points={row.lessons}
                       aria-haspopup="dialog"
-                      aria-label={`${LESSONS.title}: ${row.lessons} — за что баллы`}
+                      aria-label={`${LESSONS.title}: ${row.lessons} — ${whatFor}`}
                     >
                       {cell(row.lessons)}
                     </button>
                   </td>
-                  <td class="works-bonus" title={`${bonus.title} · ${bonus.hint}`}>
+                  <td class="works-bonus" title={`${bonusView.title} · ${bonusView.hint}`}>
                     <button
                       type="button"
                       class="works-cell"
@@ -310,7 +405,7 @@ const cardData = {
                       data-student={row.student}
                       data-points={row.bonus}
                       aria-haspopup="dialog"
-                      aria-label={`${bonus.title}: ${row.bonus} из ${bonus.max} — за что баллы`}
+                      aria-label={`${bonusView.title}: ${row.bonus} ${ofWord} ${bonusView.max} — ${whatFor}`}
                     >
                       {cell(row.bonus)}
                     </button>
@@ -324,16 +419,29 @@ const cardData = {
     )}
 
     <div class="works-notes">
-      <p>
-        MDP «крестики-нолики» — не обязательное задание: это подготовка к семинару по вопросу MDP, бонус тем,
-        кто ходит на семинары и работает. В итог (200 баллов) он не входит.
-      </p>
-      <p>
-        Занятия — баллы за работу на семинарах; в «Итого» (200) не входят, как и бонус MDP.
-      </p>
-      <p>
-        Максимумы: каждое ДЗ — 20, лабораторная — до 100; проверено 22.11.2026, баллы рабочие.
-      </p>
+      {langEn ? (
+        <>
+          <p>
+            MDP tic-tac-toe is optional: bonus for those who attend seminars and do the work — not included
+            in Total (200).
+          </p>
+          <p>Lessons — points for seminar work; not included in Total (200).</p>
+          <p>Max: each homework 20, the lab 100; checked {humanDate(data.updated)}.</p>
+        </>
+      ) : (
+        <>
+          <p>
+            MDP «крестики-нолики» — не обязательное задание: это подготовка к семинару по вопросу MDP, бонус тем,
+            кто ходит на семинары и работает. В итог (200 баллов) он не входит.
+          </p>
+          <p>
+            Занятия — баллы за работу на семинарах; в «Итого» (200) не входят, как и бонус MDP.
+          </p>
+          <p>
+            Максимумы: каждое ДЗ — 20, лабораторная — до 100; проверено {humanDate(data.updated)}, баллы рабочие.
+          </p>
+        </>
+      )}
     </div>
 
 
@@ -343,9 +451,13 @@ const cardData = {
       <table class="works-card__blocks">
         <thead>
           <tr>
-            <th scope="col">Блок рубрики</th>
-            <th scope="col" class="block-bar" aria-label="Прогресс"></th>
-            <th scope="col" class="block-points">Баллы</th>
+            <th scope="col">{langEn ? 'Rubric block' : 'Блок рубрики'}</th>
+            <th
+              scope="col"
+              class="block-bar"
+              aria-label={langEn ? 'Progress' : 'Прогресс'}
+            ></th>
+            <th scope="col" class="block-points">{langEn ? 'Points' : 'Баллы'}</th>
           </tr>
         </thead>
         <tbody data-card-blocks></tbody>
@@ -354,14 +466,16 @@ const cardData = {
       <p class="works-card__note" data-card-note hidden></p>
 
       <div class="works-card__repeat" data-card-repeat-block>
-        <h3>Что повторить</h3>
+        <h3>{langEn ? 'What to review' : 'Что повторить'}</h3>
         <p data-card-repeat></p>
+        {/* Текст рекомендации в данных русский: на английской странице честно предупреждаем. */}
+        <p class="works-card__repeat-note" data-card-repeat-note hidden></p>
       </div>
 
       <ul class="works-card__links" data-card-links></ul>
 
       <div class="works-card__foot">
-        <button type="button" class="works-card__close" data-card-close>Закрыть</button>
+        <button type="button" class="works-card__close" data-card-close>{langEn ? 'Close' : 'Закрыть'}</button>
       </div>
     </dialog>
   </article>
@@ -381,6 +495,7 @@ const cardData = {
     const titleNode = dialog.querySelector('[data-card-title]');
     const blocksNode = dialog.querySelector('[data-card-blocks]');
     const repeatNode = dialog.querySelector('[data-card-repeat]');
+    const repeatNoteNode = dialog.querySelector('[data-card-repeat-note]');
     const linksNode = dialog.querySelector('[data-card-links]');
     const LESSONS_KEY = 'lessons';
     // Проверки занятия: ключи вида «check-1» — блоков нет, в карточке пояснение и ссылки.
@@ -390,8 +505,12 @@ const cardData = {
     const repeatBlockNode = dialog.querySelector('[data-card-repeat-block]');
     let opener = null;
 
-    // Числительное для «Занятий»: «1 балл», «4 балла», «5 баллов».
+    // Язык страницы лежит в данных карточки: от него зависят слова вокруг баллов.
+    const en = data.lang === 'en';
+
+    // Числительное для «Занятий»: «1 балл», «4 балла», «5 баллов»; по-английски point/points.
     const plural = (count) => {
+      if (en) return count === 1 ? 'point' : 'points';
       const mod100 = count % 100;
       const mod10 = count % 10;
       const index = mod100 >= 11 && mod100 <= 14 ? 2 : mod10 === 1 ? 0 : mod10 >= 2 && mod10 <= 4 ? 1 : 2;
@@ -438,16 +557,20 @@ const cardData = {
       const isLessons = button.dataset.work === LESSONS_KEY;
       const isCheck = button.dataset.work.startsWith(CHECK_PREFIX);
       const words = data.checkWords || { pass: 'зачёт', fail: 'незачёт' };
+      // У «Занятий» нет работы из works: своё название и «N баллов» вместо «N из M».
+      const lessonsTitle = en ? 'Points for seminar work' : 'Баллы за занятия';
       titleNode.textContent = isLessons
-        ? button.dataset.student + ' · Баллы за занятия · ' + got + ' ' + plural(got)
+        ? button.dataset.student + ' · ' + lessonsTitle + ' · ' + got + ' ' + plural(got)
         : isCheck
           ? button.dataset.student + ' · ' + work.title + ' · ' + (got > 0 ? words.pass : words.fail)
-          : button.dataset.student + ' · ' + work.title + ' · ' + got + ' из ' + work.max;
+          : button.dataset.student + ' · ' + work.title + ' · ' + got + ' ' + (en ? 'of' : 'из') + ' ' + work.max;
       dialog.dataset.state = got > 0 ? 'scored' : 'zero';
 
       // Пояснение вместо таблицы блоков: у занятий и проверок блоков рубрики нет.
       const note = isLessons
-        ? 'Набрано ' + got + ' ' + plural(got) + ' за работу на семинарах — сумма по всем проведённым занятиям'
+        ? en
+          ? got + ' ' + plural(got) + ' earned for seminar work — the sum across all sessions'
+          : 'Набрано ' + got + ' ' + plural(got) + ' за работу на семинарах — сумма по всем проведённым занятиям'
         : isCheck
           ? detail.note || ''
           : '';
@@ -458,6 +581,9 @@ const cardData = {
       // «Что повторить» есть только у работ; у занятий и проверок текст пустой — блок прячем.
       repeatBlockNode.hidden = detail.repeat === '';
       repeatNode.textContent = detail.repeat;
+      // Сноска «комментарий по-русски» — только если текст есть и страница английская.
+      repeatNoteNode.hidden = repeatBlockNode.hidden || !data.repeatNote;
+      repeatNoteNode.textContent = repeatNoteNode.hidden ? '' : data.repeatNote;
       linksNode.hidden = detail.links.length === 0;
       linksNode.replaceChildren(...detail.links.map((link) => {
         const item = document.createElement('li');
@@ -739,6 +865,14 @@ const cardData = {
 
   .works-card__repeat p {
     margin: 0;
+  }
+
+  /* Сноска про язык рекомендации: тише самого текста, чтобы не спорить с ним. */
+  .works-card__repeat-note {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
   }
 
   .works-card__links {

@@ -31,13 +31,16 @@ const homework = own(await getCollection('homework')).sort(
 const seminars = own(await getCollection('seminars')).sort(
   (a: any, b: any) => a.data.number - b.data.number
 );
+const terms = own(await getCollection('terms')).sort(
+  (a: any, b: any) => a.data.order - b.data.order
+);
 const labs = own(await getCollection('labs'))
   .filter((item: any) => item.data.issued)
   .sort((a: any, b: any) => labOrder(a) - labOrder(b));
 
-// Таблица работ одна на весь раздел: своего адреса у проверок нет, пункт меню
-// ведёт прямо на неё. Английской таблицы пока нет — она одна, русская.
-const worksPath = withBase('students/mai/rl/works/');
+// Таблица работ — свой адрес у каждого языка, как у остальных разделов: пункт меню
+// ведёт на таблицу того же языка (en/... — на английских страницах).
+const worksPath = withBase(`${prefix}works/`);
 
 const sections = {
   topics: withBase(`${prefix}topics/`),
@@ -45,6 +48,7 @@ const sections = {
   labs: withBase(`${prefix}labs/`),
   seminars: withBase(`${prefix}seminars/`),
   results: worksPath,
+  terms: withBase(`${prefix}terms/`),
 };
 
 // Какая часть курса открыта сейчас — от этого зависит нижний список.
@@ -52,7 +56,9 @@ const sections = {
 const isResults =
   current.startsWith(worksPath) || current.startsWith(withBase(`${prefix}results/`));
 
-const section = current.startsWith(sections.homework)
+const section = current.startsWith(sections.terms)
+  ? 'terms'
+  : current.startsWith(sections.homework)
   ? 'homework'
   : current.startsWith(sections.labs)
     ? 'labs'
@@ -95,6 +101,13 @@ const isCurrent = (href: string) => current === href;
         {t.navResults}
       </a>
     </li>
+    {terms.length > 0 && (
+      <li>
+        <a href={sections.terms} aria-current={section === 'terms' ? 'page' : undefined}>
+          {t.navTerms}
+        </a>
+      </li>
+    )}
   </ul>
 
   {section === 'homework' && homework.length > 0 && (
