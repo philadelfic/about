@@ -9,8 +9,6 @@ where:
     href: "/students/mai/rl/topics/01-oblast-primenimosti/#исследовать-или-использовать"
   - title: "Тема 05. Сколько стоит исследование"
     href: "/students/mai/rl/topics/05-sarsa-i-q-obuchenie/#сколько-стоит-исследование"
-  - title: "Семинар 3. Пять стратегий"
-    href: "/students/mai/rl/seminars/03-mnogorukij-bandit/#пять-стратегий"
 ---
 
 ## Что это
