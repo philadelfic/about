@@ -42,7 +42,7 @@ tasks:
     answer: "With equal Q values the first legal move by index is chosen — and that is already a fixed strategy, and a random opponent sometimes buries itself: gives away a piece, loses the queen. Hence 29.0 % wins (55.5 % if draws count as half a point). The same number for everyone — because the evaluation seed is fixed and the zero net is deterministic: the evaluation is reproducible. And this is not “the net can play” — it is a strategy without knowledge, a baseline."
   - title: "Task 7. Win rate fell — did training get worse?"
     text: "The zero net gives 29.0 % wins, after a thousand training games — 4.4 %, after ten thousand — 6.4 %. By points with draws: 55.5 %, 37.7 %, 41.4 %. How should this be read?"
-    answer: "Loss is what the net learns, win rate is volume. We broke a ready deterministic strategy “first legal” and are building our own: at ten thousand that is a tenth of the schedule of a hundred thousand, ε is still 0.27. Seventy percent of draws at the ten-thousand checkpoint means “not losing”, while “winning” comes with volume. Comparisons between runs must use the same protocol: one thousand evaluation games, seed 1042, ε = 0, colours alternating."
+    answer: "Loss is what the net learns, win rate is volume. We broke a ready deterministic strategy “first legal” and are building our own: at ten thousand that is a tenth of the schedule of a hundred thousand, ε is still 0.27. Seventy percent of draws at the ten-thousand checkpoint means “not losing”, while quality can grow with the volume of training. Comparisons between runs must use the same protocol: one thousand evaluation games, seed 1042, ε = 0, colours alternating."
   - title: "Task 8. Why the table dies not from memory"
     text: "The repeat counter over 50 random games: 376 431 encounters of pairs “position, move”, 373 764 unique, 2 667 repeats — 0.7 %. The starting position was met 50 times, the second most visited — 6. What follows for the tabular method?"
     answer: "That it has nothing to remember. The TD update changes the estimate of a pair on a repeated visit, and a repeat is a rarity: in the middle of a game, on plies twenty to thirty-nine, the whole sample had 36 repeats. Memory would be enough — repeats are not, and as the number of games grows they grow slower than the number of encounters: new positions in chess never end. That is why in chess what is left is predicting, not storing."
@@ -634,14 +634,14 @@ price of the start: we broke the ready deterministic strategy “first legal” 
 Ten thousand out of a hundred thousand is a tenth of the schedule, epsilon in training at this checkpoint is still 0.27 (it is zero at evaluation, but the quality of what
 has been learnt depends on how much exploration the training went through). A caveat so as not to mix things up: that is the training ε (how much exploration had been
 covered by the moment of saving), not the evaluation ε — evaluation games are always played greedily,
-at ε = 0. Seventy percent of draws is “not losing”; “winning” comes with volume. And do not confuse two
-things. The trained net is below the zero net (which is deterministic and already plays a strategy) — and
-by points it is below a random player too: the ten-thousand net has 6.4 % wins and 41.4 % of points, so by
-points it has not yet overtaken even a random player. The exact number for “random against random” is not
-recorded in the protocols of sessions seven and eight: if it is needed for a report, it has to be measured
-the same way (seed 1042, 200 games, the rules of `env.py`), not taken from this text. So “below” is literal: we broke a ready strategy and
-are building our own, and at a tenth of the schedule it has not yet overtaken even a random player. The
-zero net remains an awkward but legitimate reference point.
+at ε = 0. Seventy percent of draws is “not losing”; quality can grow with the volume of training. And do not confuse two
+things. The trained net is below the zero net. An additional theoretical reference point is given by the pair
+“random against random”: for two identical random strategies with alternating sides the expected result, by
+symmetry, is 50 % of points. The net after 10 000 games has 41.4 %, so it has not yet passed this reference
+either. The exact empirical result of such a pair is not recorded in the protocols of sessions seven and
+eight; if desired, it can be obtained in a separate experiment with seed 1042 and the rules of `env.py`. So “below” is literal: we broke a ready strategy and
+are building our own, and at a tenth of the schedule it is below both the zero net and the theoretical
+reference of 50 % of points. The zero net remains an awkward but legitimate reference point.
 
 ### The loss curve and the jump at 3 020
 
@@ -677,7 +677,8 @@ second continued the first from saved weights, and the logs diverge exactly from
 coincidence in time is not a proven cause. Two hypotheses and two checks: an uninterrupted run of ten
 thousand without stopping (compare the shape of the curve) and a drift of the Q scale (replay the saves
 at 3 000, 6 000, 8 000 and 10 000, logging the maximum absolute Q on the same positions). Both
-hypotheses are open — this is exactly the work for the lab report.
+hypotheses are open — this is exactly a topic for extra research, for example in the lab report,
+if you want to go deeper.
 
 And a separate fact about the seed: it does not carry a trajectory between machines. The same game on
 two machines gave loss 0.034 against 0.035 and a length of 228 against 198. On one machine it is
@@ -817,7 +818,7 @@ Here are the questions that were discussed in the session and after it: some com
 |---|---|---|
 | Why 73 planes and not simply “from — to”? | “From-to” plus an extension for promotions is possible. Planes are the AlphaZero standard: one format covers all moves without special cases: 56 sliding + 8 knight + 9 promotion. | [Actions: 4 672 = 64 × 73 and the mask](#actions-4-672-64-73-and-the-mask) |
 | Why γ = 0.99 if saper had 1? | In saper the episode is short, there is nothing to discount. In chess games are long, and the target for Q is computed by the same net (bootstrapping): a slightly shortened horizon does not let the error run away along long chains. It is one more stability safeguard, next to the buffer and the target net. | [The TD formula and three supports](#the-td-formula-and-three-supports) |
-| Did training make the net worse than random? | By clean wins — 6.4 % after 10 000 games, by points — 41.4 %, while the zero net has 29.0 % and 55.5 %. But 10 000 is a tenth of the schedule, and the training ε is still 0.27: we broke a ready deterministic strategy and are building our own. 70 % of draws means “not losing”; “winning” comes with volume. | [The ladder: 29.0 % → 4.4 % → 6.4 %](#the-ladder-290-44-64) |
+| Did training make the net worse than random? | By clean wins — 6.4 % after 10 000 games, by points — 41.4 %, while the zero net has 29.0 % and 55.5 %. But 10 000 is a tenth of the schedule, and the training ε is still 0.27: we broke a ready deterministic strategy and are building our own. 70 % of draws means “not losing”; quality can grow with the volume of training. | [The ladder: 29.0 % → 4.4 % → 6.4 %](#the-ladder-290-44-64) |
 | Why a buffer, can we not learn at once? | Consecutive moves are correlated: the net would learn one sequence, not the game. The buffer and random batches break that link. | [The TD formula and three supports](#the-td-formula-and-three-supports) |
 | Will a GPU speed it up a lot? | We did not measure it for our net and will not promise: 54 600 parameters, both runs of the session went on the CPU. A GPU card pays off on bigger nets and data. **There is no definite answer yet** — measure it on your machine and put it in the report: that is an honest research line. | [Where to compute: CPU, GPU, Colab](#where-to-compute-cpu-gpu-colab) |
 | Is PyTorch mandatory? And how to save what is trained? | No: even NumPy by hand — the criterion is one, wins. Saving is not a dogma: `pickle` for the Q table, `torch.save` for weights; the memory of a net is in the weights, hence the weights file. | [Saving what is trained](#saving-what-is-trained-the-table-goes-into-a-file), [Weights are the memory](#weights-are-the-memory) |
