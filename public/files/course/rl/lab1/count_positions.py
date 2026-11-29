@@ -1,6 +1,7 @@
 # Крестики-нолики 3x3: контрольные числа лабораторной 1.
 #
-# Файл готов, менять его не нужно: это внешняя проверка вашей канонизации.
+# Файл готов, менять его не нужно: эталонные числа и сверка вашей
+# канонизации (запуск с --check).
 # Считает по всей игре целиком, без обучения (чистый python3, без numpy):
 #
 #   достижимых позиций (включая финальные) ..... 5478
@@ -11,9 +12,14 @@
 # Как считается пара после симметрий: позиция с помеченной клеткой хода
 # (клетка заменяется на «*»), минимум по восьми преобразованиям квадрата.
 # Если ваши числа другие — дело в канонизации, а не в теории. Ваша таблица
-# после обучения должна занимать около 765 записей.
+# после обучения должна занимать около 627 записей: только нефинальные
+# позиции (765 — вместе с финальными, их в таблицу не кладут).
 #
-# Запуск:  python3 count_positions.py
+# Запуск:  python3 count_positions.py           эталонные числа
+#          python3 count_positions.py --check   сверка canon.canonical с эталоном
+#
+# Контракт сверки: canon.canonical(cells) принимает строку из 'x', 'o', '.'
+# и возвращает каноническую строку (минимум среди восьми симметрий).
 
 X, O, E = "x", "o", "."
 
@@ -88,6 +94,36 @@ def walk():
     return seen
 
 
+def check_canon():
+    """Сверка canon.canonical с эталонной на всех достижимых позициях."""
+    try:
+        import canon
+    except ImportError:
+        print("--check: canon.py не найден рядом со скриптом")
+        return
+    fn = getattr(canon, "canonical", None)
+    if fn is None:
+        print("--check: canon.py пока пуст — напишите canonical(cells) и повторите")
+        return
+    bad = 0
+    example = None
+    for cells in walk():
+        try:
+            got = fn(cells)
+        except Exception as exc:
+            got = f"<ошибка: {exc}>"
+        if got != canonical(cells):
+            bad += 1
+            if example is None:
+                example = (cells, got, canonical(cells))
+    if bad == 0:
+        print("--check: OK — ваша canonical() совпадает с эталонной на всех позициях")
+    else:
+        print(f"--check: РАСХОЖДЕНИЕ на {bad} позициях")
+        cells, got, want = example
+        print("  пример:", cells, "→ у вас:", got, "→ эталон:", want)
+
+
 def main():
     positions = walk()
     final = lambda cells: winner(cells) is not None or E not in cells
@@ -99,8 +135,12 @@ def main():
     print("пар «позиция — ход»:                  ", len(pairs))
     print("пар после симметрий D4:               ", len({canonical_pair(c, i) for c, i in pairs}))
     print()
-    print("ждём 5478 / 765 / 16167 / 3307; ваша таблица после обучения — около 765 записей")
+    print("ждём 5478 / 765 / 16167 / 3307; ваша таблица после обучения — около 627 записей (только нефинальные)")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--check" in sys.argv:
+        check_canon()
+    else:
+        main()
