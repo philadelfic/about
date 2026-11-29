@@ -97,7 +97,7 @@ A loop over episodes: a game, a table update on every move, the outcome at the e
 
 ### Plots
 
-Curves for α, for ε and for the volumes — PNG in the `plots/` folder. Any library will do (for example matplotlib: `pip install matplotlib`) or your own code; attach the plotting script to the submission.
+Curves for α, for ε and for the volumes — separate PNG files in the `plots/` folder (`alpha.png`, `eps.png`, `volumes.png`); do not embed them in the report — send them separately. Any library will do (for example matplotlib: `pip install matplotlib`) or your own code; attach the plotting script to the submission.
 
 ### Evaluation by the protocol
 
