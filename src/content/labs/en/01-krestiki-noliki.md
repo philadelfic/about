@@ -204,7 +204,3 @@ Both tracks are optional and do not affect the mandatory table part and its eval
 
 - **a softmax critic**: a learnable policy instead of the ε-greedy one — softmax over preferences, the value table works as the critic. You choose the rule for updating the preferences and the settings; describe them and compare the result with the base point in a separate paragraph of the report.
 - **a network instead of a table**: the same MDP, but the value is predicted by a network — input 9 numbers, output 9, an experience buffer, a target network, an ε-greedy policy. The criterion: **at least 90 % wins** against the random opponent over 1 000 games, seed 1042, the side alternates, the agent plays greedily. You submit your code of the network, the run and the evaluation, and a separate `bonus-network-report.md`: the statement, the architecture and the settings, the launch command, the specified check and the conclusions.
-
-## Additional materials
-
-- [Actor–critic: who picks the actions and who values them](/about/students/mai/rl/terms/68-ispolnitel-kritik/) — in Russian
