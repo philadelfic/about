@@ -190,7 +190,7 @@ The set is **one archive to the chat**: the code (canonisation, agent, run, eval
 
 1. **The table is not saved.** You trained 100 000 episodes, closed the laptop — and there is nothing to evaluate. `pickle.dump` after every run, together with the parameters of the point.
 2. **Canonisation only on reading.** If a position is canonised when looked up in the table but written under the raw key, the table grows to 5478 records and stops generalising.
-3. **Updating during the game.** The TD target is taken after the game, from the end, separately over the lists of X moves and O moves: if you update on every half-move "with the next position of the opponent", the estimates mix and V degenerates into almost a constant.
+3. **A TD target taken on a half-move.** The TD target is taken after the game, from the end, separately over the lists of X moves and O moves: updating on every half-move mixes the estimates and V degenerates into almost a constant.
 4. **A flipped sign of V(s′).** V(s′) is your own next position of your own list, the sign does not change; otherwise the target turns into playing for the opponent.
 5. **ε in the evaluation.** In the evaluation ε = 0: otherwise you measure exploration, not the learned policy.
 6. **The role in the evaluation.** The table is always from the side to move, so when playing second you do not flip it — the environment has already flipped the observation.
