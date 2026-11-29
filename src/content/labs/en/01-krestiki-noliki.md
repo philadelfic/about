@@ -46,7 +46,7 @@ env.render()                           # the board in the console
 ```
 
 - **The observation** — nine numbers over the cells 0..8: `1` is our mark, `−1` is the opponent's mark, `0` is empty. It is always written from the point of view of the player who has to move, so one table serves both sides: "my mark" is always `+1`, and flipping signs by hand is not needed.
-- **The reward** goes to the side that made the move: `+1` for a winning move, `0` in all other cases — for a draw, for a loss and for intermediate moves. The loser sees a terminal zero: the last move of the opponent gave `+1` to the opponent. There is no `−1` penalty for losing here.
+- **The reward** goes to the side that made the move: `+1` for a winning move, `0` in all other cases — for a draw, for a loss and for intermediate moves. The loser sees a terminal zero: the last move of the opponent gave `+1` to the opponent, and the loser’s own reward is zero.
 - **The terminal step** flips the side too, but this observation is not used any more: the game is over.
 - **A game** is no longer than nine moves, hence γ = 1: the sum of rewards is finite and there is nothing to discount.
 
@@ -107,7 +107,7 @@ target = z, if this is the last state of the list (z = +1 for the winning side, 
 target = V[s′] otherwise, where s′ is the next position of your own move in the same list (γ = 1)
 ```
 
-There is no extra minus in front of V(s′) in this contract: s′ is recorded from your side. A single pass over half-moves, where the update takes the next position of the opponent with a minus sign, breaks the estimates: the opponent's +1 leaks into yours.
+There is no extra sign on V(s′) here: s′ is recorded from your side. Updating on every half-move "through the opponent's position" mixes the estimates: the opponent's +1 leaks into yours.
 
 The table is saved to disk with pickle — one per run, for example `runs/{point}/{seed}.pkl`, the continuation checkpoint — `{seed}_10k.pkl`: you have to evaluate a loaded table, not the one you have just trained. `run_log.jsonl` gets a line per point with the fields `point`, `n_runs`, `seed_from`, `seed_to`, `metric`, `command`; `command` reproduces the whole point — all the trainings, the saving of the tables, the evaluation from disk and the aggregation.
 
@@ -191,7 +191,7 @@ The set is **one archive to the chat**: the code (canonisation, agent, run, eval
 1. **The table is not saved.** You trained 100 000 episodes, closed the laptop — and there is nothing to evaluate. `pickle.dump` after every run, together with the parameters of the point.
 2. **Canonisation only on reading.** If a position is canonised when looked up in the table but written under the raw key, the table grows to 5478 records and stops generalising.
 3. **Updating during the game.** The TD target is taken after the game, from the end, separately over the lists of X moves and O moves: if you update on every half-move "with the next position of the opponent", the estimates mix and V degenerates into almost a constant.
-4. **A minus in front of V(s′) in TD.** There is none in this contract: V(s′) is your own next position of your own list. A minus turns the target into playing for the opponent.
+4. **A flipped sign of V(s′).** V(s′) is your own next position of your own list, the sign does not change; otherwise the target turns into playing for the opponent.
 5. **ε in the evaluation.** In the evaluation ε = 0: otherwise you measure exploration, not the learned policy.
 6. **The role in the evaluation.** The table is always from the side to move, so when playing second you do not flip it — the environment has already flipped the observation.
 7. **The mean instead of the median.** The share of wins over 100 runs is computed as the median with the IQR: one outlier shifts a whole point in the mean.
