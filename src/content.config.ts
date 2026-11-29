@@ -52,7 +52,7 @@ const homework = defineCollection({
   }),
 });
 
-/** Лабораторные работы курса: условие, сроки, файлы и пошаговое руководство. */
+/** Лабораторные работы курса: условие, сроки и файлы. */
 const labs = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/labs' }),
   schema: z.object({

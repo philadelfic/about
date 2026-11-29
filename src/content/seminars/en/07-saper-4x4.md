@@ -46,7 +46,7 @@ tasks:
     answer: "Because the two knobs pull in different directions and one good knob does not save the other bad one. α = 0.5 is rapid memory loss: the table lives almost entirely on the last games, that is, on noisy estimates. ε = 0.01 is almost no exploration: new positions are not found, and the table fills one-sidedly (35 699 pairs against 64 923 for the baseline). The result 91.8 % is better than the almost non-learning agent (66.9 %), but worse than the baseline: the parameters only work together."
   - title: "Task 9. The bridge: 19 683, 5 478 and 765"
     text: "In tic-tac-toe 3 × 3 there are 19 683 positions if you write the board as it is — three to the ninth. Reachable ones — 5 478. And the table in the lab should come out at about 765. What happened at each step, and what matters more than the size of the table in the lab?"
-    answer: "19 683 = 3^9: every cell is either empty, a cross or a nought. 5 478 — the unreachable ones are dropped (for example, where there are two more crosses than noughts). 765 — the board is symmetric: eight symmetries (four rotations times two reflections) collapse into one canonical record, and the table is kept only for it. In the lab the size matters less than the opponent: the agent plays against itself, and every position is recorded from the point of view of the side to move — those are the hardest parts of the assignment, and they are covered in the step-by-step guide."
+    answer: "19 683 = 3^9: every cell is either empty, a cross or a nought. 5 478 — the unreachable ones are dropped (for example, where there are two more crosses than noughts). 765 — the board is symmetric: eight symmetries (four rotations times two reflections) collapse into one canonical record, and the table is kept only for it. In the lab the size matters less than the opponent: the agent plays against itself, and every position is recorded from the point of view of the side to move — those are the hardest parts of the assignment; the order of work and the control points are in the specification (`lab1-spec.md`)."
 materials:
   - title: "Class code — archive saper-en.zip (eight files, English)"
     href: "/files/course/rl/sem7/en/saper-en.zip"
@@ -320,8 +320,8 @@ canonical record, and 765 remain. It fits into an Excel sheet.
 
 But the main difference of the lab is not the size of the table. There an opponent appears:
 the agent plays against itself (self-play), and every position is recorded from the point of
-view of the side to move. Those are the hardest parts of the assignment; they are covered in
-the step-by-step guide.
+view of the side to move. Those are the hardest parts of the assignment; the order of work and the control points
+are in the specification (`lab1-spec.md`).
 
 The acceptance criteria are five points, without which the work is not accepted: a formal
 statement (state, action, reward, γ = 1 with justification), a hundred independent runs per

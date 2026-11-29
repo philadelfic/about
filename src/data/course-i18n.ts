@@ -105,7 +105,7 @@ export const courseChrome = {
     labWord: 'Лабораторная работа',
     labsTitle: 'Лабораторные работы',
     labsLead:
-      'Лабораторные работы курса: обязательные, каждая — с кодом, таблицами и вопросами. Здесь — условие, сроки, файлы и пошаговое руководство по каждой.',
+      'Лабораторные работы курса: обязательные, каждая — с кодом, таблицами и вопросами. Здесь — условие, сроки и файлы по каждой.',
     labsEmpty: 'Пока лабораторных нет.',
     labTocTitle: 'Содержание',
     // результаты
@@ -236,7 +236,7 @@ export const courseChrome = {
     labWord: 'Laboratory work',
     labsTitle: 'Laboratory works',
     labsLead:
-      'The course labs: all of them are mandatory, each comes with code, tables and questions. Here you find the assignment, deadlines, files and a step-by-step guide for each.',
+      'The course labs: all of them are mandatory, each comes with code, tables and questions. Here you find the assignment, deadlines and files for each.',
     labsEmpty: 'No labs yet.',
     labTocTitle: 'Contents',
     resultsWord: 'Results',

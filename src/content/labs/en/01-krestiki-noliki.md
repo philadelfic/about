@@ -14,7 +14,7 @@ due: "by 08.12.2026, all groups"
 
 ## What you have to do
 
-1. Read the specification (`lab1-spec.md`) — the MDP statement and the conditions are there — and the step-by-step guide (`lab1-guide.md`): the order of work and the control points.
+1. Read the specification (`lab1-spec.md`) — the MDP statement, the conditions, the order of work and the control points are there.
 2. Check the environment: `python3 env.py` plays a demo game, `python3 count_positions.py` prints 5478 / 765 / 16167 / 3307. If the second number is not yours, the canonisation is broken, not the theory.
 3. Write four files: the canonisation, the agent, the self-play run and the evaluation.
 4. Collect the mandatory numbers: the curves for α and for ε, **the four training volumes** (100 / 1 000 / 10 000 / 100 000 episodes), the quality against the two opponents in both roles.
