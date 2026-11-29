@@ -204,9 +204,3 @@ Both tracks are optional and do not affect the mandatory table part and its eval
 
 - **a softmax critic**: a learnable policy instead of the ε-greedy one — softmax over preferences, the value table works as the critic. You choose the rule for updating the preferences and the settings; describe them and compare the result with the base point in a separate paragraph of the report.
 - **a network instead of a table**: the same MDP, but the value is predicted by a network — input 9 numbers, output 9, an experience buffer, a target network, an ε-greedy policy. The criterion: **at least 90 % wins** against the random opponent over 1 000 games, seed 1042, the side alternates, the agent plays greedily. You submit your code of the network, the run and the evaluation, and a separate `bonus-network-report.md`: the statement, the architecture and the settings, the launch command, the specified check and the conclusions.
-
-## What comes next
-
-The table (this work) → a network instead of a table (optional, seminar 8) → the critic: the actor–critic method and five minutes in the summary of the ninth practical session → Gymnasium and production frameworks in the twelfth. The work covers exam questions 19–20 (tabular TD evaluation, the effect of α and ε) and 7 (how to choose an opponent for a question and to prove quality with statistics).
-
-The analysis of typical mistakes is at the start of the ninth practical session. If something does not add up along the way, write to the chat: a question of substance is cheaper than three evenings in vain.
