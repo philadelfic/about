@@ -60,7 +60,7 @@ A demo game with random moves: `python3 env.py`. The environment is self-contain
 | Action | the number of a free cell 0–8; the set of actions depends on the position |
 | Reward | +1 for a winning move, 0 for a draw, 0 for a loss (terminal zero), 0 for intermediate moves |
 | Transitions | determined by the rules of the game; in self-play the agent sees a kernel that depends on ε, so the environment is non-stationary and TD evaluates the current pair of policies |
-| Discount | γ = 1, because a game is finite and shorter than nine moves |
+| Discount | γ = 1, because a game is finite and contains no more than nine moves |
 | Learning | TD(0) from self-play experience: `V(s) ← V(s) + α·(target − V(s))`, the update after the game |
 | What is stored | the value of a position V(s) — an estimate of the probability of winning for the side to move; the key is the canonical record |
 
