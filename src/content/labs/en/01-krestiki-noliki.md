@@ -33,8 +33,6 @@ due: "by 08.12.2026, all groups"
 | [eval.py](/files/course/rl/lab1/eval.py) | empty: only a comment on why the evaluation is needed | yes |
 | [tasks-and-report.md](/files/course/rl/lab1/tasks-and-report.md) | **one file for everything**: the assignment, the checklist and the report template — fill it in and submit it | you fill it |
 | [lab1-spec.md](/files/course/rl/lab1/lab1-spec.md) | the technical specification: MDP, environment, hyperparameters, studies, numbers, criteria | read |
-| [network/lab1-spec-network.md](/files/course/rl/lab1/network/lab1-spec-network.md) | only the network-track specification — optional | read |
-| [lab1-guide.md](/files/course/rl/lab1/lab1-guide.md) | the step-by-step guide: the written replacement of the class walkthrough | read |
 
 ## The environment: a contract that does not change
 
@@ -180,17 +178,9 @@ The package is one folder: `env.py` and `count_positions.py` as issued, your own
 7. **Different episode counts across points.** The number of training episodes is the same for all points, otherwise the curves are not comparable.
 8. **A penalty for losing.** If you added `−1` for the loser in your code, declare it in the report: the numbers change with that choice.
 
-## If you want a network instead of a table
+## Optional: a network instead of a table
 
-An optional track: the same MDP, but the value is predicted instead of stored. A separate specification is [network/lab1-spec-network.md](/files/course/rl/lab1/network/lab1-spec-network.md): the same environment, you write the code yourself, the criterion and the protocol are in the specification.
-
-Three differences to know in advance:
-
-- **A different criterion:** at least **90 % wins** against a random opponent over 1 000 games, seed 1042, the side alternates, the agent plays greedily. The tabular track is not measured by this criterion.
-- **A replay buffer and a target network are required** — without them this is not DQN but naive Q-learning with a network; you choose the sizes and frequencies and declare them in the report.
-- **The same sign of the target as in the table:** `y = r − γ(1−done)·max Q_target(s′, ·)`. The mask of occupied cells is needed twice — when choosing a move and in the target.
-
-The same in meaning is submitted — your network code and the report. This work does not affect the assessment of the tabular track: it is a plus, not a replacement.
+Extra points, not part of the main grade. The same MDP, but the value is predicted by a network instead of stored in a table: 9 inputs, 9 outputs, a replay buffer, a target network, an ε-greedy strategy. The criterion is **at least 90 % wins** against a random opponent over 1 000 games, seed 1042, the side alternates, the agent plays greedily. The statement is in the assignment, section "Optional: a network instead of a table".
 
 ## What comes next
 

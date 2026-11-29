@@ -88,8 +88,6 @@ materials:
     href: "/files/course/rl/sem8/duel_gui8.py"
   - title: "Repeat counter: how many positions and pairs repeat (count_repeats8.py)"
     href: "/files/course/rl/sem8/count_repeats8.py"
-  - title: "Technical specification of the lab: the network track (MD, in Russian)"
-    href: "/files/course/rl/lab1/network/lab1-spec-network.md"
   - title: "Deck of the session, group М80-203СВ-25 (24.11.2026) — PPTX, in Russian"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
   - title: "Deck of the session, group М80-202СВ-25 (28.11.2026) — PPTX, in Russian"

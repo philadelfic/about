@@ -90,8 +90,6 @@ materials:
     href: "/files/course/rl/sem8/duel_gui8.py"
   - title: "Счётчик повторов: сколько позиций и пар повторяется (count_repeats8.py)"
     href: "/files/course/rl/sem8/count_repeats8.py"
-  - title: "Техническое задание лабораторной: сетевой трек, по желанию (MD)"
-    href: "/files/course/rl/lab1/network/lab1-spec-network.md"
   - title: "Презентация занятия, группа М80-203СВ-25 (24.11.2026) — PPTX"
     href: "/files/course/rl/sem8/s8-nejroset-vmesto-tablicy-gr-m80-203-24.11.2026.pptx"
   - title: "Презентация занятия, группа М80-202СВ-25 (28.11.2026) — PPTX"
