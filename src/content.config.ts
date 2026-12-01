@@ -224,13 +224,14 @@ const releases = defineCollection({
 /**
  * Разбор понятий: один термин — одна страница. Короткая строка «по-простому»,
  * тело с объяснением, «частая путаница» и ссылки «где в курсе».
- * Группы — блоки курса (основы, оценивание, бандиты, глубокое RL, измерения).
+ * Группы — блоки курса (основы, оценивание, бандиты, глубокое RL, измерения)
+ * и отдельный блок «Агентные системы».
  */
 const terms = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/terms' }),
   schema: z.object({
     title: z.string(),
-    group: z.enum(['osnovy', 'ocenivanie', 'bandity', 'strategii', 'glubokoe', 'izmereniya']),
+    group: z.enum(['osnovy', 'ocenivanie', 'bandity', 'strategii', 'glubokoe', 'izmereniya', 'agenty']),
     order: z.number().default(100),
     /** Одна строка «по-простому» — для списка и для шапки страницы. */
     short: z.string(),

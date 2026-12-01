@@ -12,6 +12,7 @@ export const TERM_GROUPS = [
   { key: 'strategii', ru: 'Стратегии и турниры', en: 'Strategies and tournaments' },
   { key: 'glubokoe', ru: 'Глубокое обучение с подкреплением', en: 'Deep reinforcement learning' },
   { key: 'izmereniya', ru: 'Измерения и статистика', en: 'Measurements and statistics' },
+  { key: 'agenty', ru: 'Агентные системы: рой и субагент', en: 'Agent systems: swarm and subagent' },
 ];
 
 /** Подпись группы на языке страницы. */

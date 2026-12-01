@@ -14,8 +14,8 @@ covered:
   - "Went through three settings for “bandit or not a bandit”: where the bandit ends and the caveats begin"
 tasks:
   - title: "Task 1. Why 1/n falls behind"
-    text: "The rewards arrive one after another: 1, then 0.5, then 1.25. The average over the whole history (1/n) gives 1.0. What will the constant step α = 0.5 give, and what will α = 0.1? Which rule notices faster that the world has changed?"
-    answer: "With α = 0.5: 0.5, then 1.25 — every new observation weighs half, so the estimate jumps after the fresh value almost at once. With α = 0.1: 0.9 and 1.01 — the step is small, the estimate crawls slowly. The one with the bigger step notices faster: the weight of an observation that was k steps ago is (1 − α)ᵏ, and with α = 0.5 the old observations are forgotten almost instantly, while with 1/n they never are. The price of freshness is the trembling of the estimate: the bigger α, the wider the spread."
+    text: "The rewards arrive one after another: first ten ones, then two of 0.5 and four of 1.25. The average over the whole history (1/n) gives 1.0 — exactly as much as at the start, though the arm already pays 1.25. What will the constant step α = 0.5 give, and what will α = 0.1? Which rule notices faster that the world has changed?"
+    answer: "With α = 0.5 the estimate reaches 1.21, with α = 0.1 — only 1.02: every new observation weighs α of the gap, so with α = 0.5 the estimate jumps after the fresh value almost at once, while with α = 0.1 the step is small and the estimate crawls slowly. The one with the bigger step notices faster: an observation made k steps ago weighs α(1 − α)ᵏ, and the whole older history together with the starting estimate keeps the share (1 − α)ᵏ — with α = 0.5 the old observations are forgotten almost instantly, while with 1/n they never are. The price of freshness is the trembling of the estimate: the bigger α, the wider the spread."
   - title: "Task 2. Read a row of the table"
     text: "The greedy strategy chooses the current best 18% of the time, ε-greedy with 1/n — 53%. Yet a random choice out of three levers would give 33%. How is that to be understood: why is greedy worse than guessing?"
     answer: "Because greedy does not explore: once it convinces itself of a randomly lucky arm and pulls it until that arm stops being the best — and the world has moved by then. Its counter skew is 1000 (one arm is pulled a thousand times more often than another), and the estimates of the other arms freeze in the old era. A random choice, on the contrary, hits the current best every third of the time simply as a fact, without knowing anything. Hence the conclusion of the session: “explore less” does not mean “choose better” — what matters is that the estimates do not grow old."
@@ -89,12 +89,15 @@ and the estimate. The step is of two kinds — the honest **1/n** and the consta
 
 In a standing world 1/n is king: the estimate equals the exact average over the whole history, and the longer, the more precise.
 In a moving world the same property becomes a misfortune: with 1/n the estimate is the average **over all time**, so
-an observation that was a hundred sprints ago still drags it into the past. With a constant step the weight
-of an observation that was k steps ago is **(1 − α)ᵏ**: the old is forgotten exponentially, and the estimate
+an observation that was a hundred sprints ago still drags it into the past. With a constant step an observation
+made k steps ago weighs **α(1 − α)ᵏ**, and the whole older history together with the starting estimate keeps
+the share **(1 − α)ᵏ**: the old is forgotten exponentially, and the estimate
 runs after the fresh world. The price is trembling: the bigger α, the wider the spread.
 
-The counterexample we went through in class: the rewards 1 → 0.5 → 1.25. The average over the whole history is 1.0,
-with α = 0.5 — 0.5 and 1.25, with α = 0.1 — 0.9 and 1.01. One and the same rule, three different ideas
+The counterexample we went through in class: the arm paid 1 ten times, then 0.5 twice
+and 1.25 four times. The average over the whole history is 1.00: the 1/n estimate still stands
+in the old world, though the arm already pays 1.25. With α = 0.5 the estimate reaches 1.21,
+with α = 0.1 — only 1.02. One and the same rule, three different ideas
 of where the world is now.
 
 ## Three strategies in a moving world: the numbers
@@ -213,7 +216,8 @@ under drift costs more than ε with forgetting. We did not test it — this is a
 
 * **non-stationarity** is when the payoff depends on time, and then “the exact average over the whole history”
   stops being a virtue;
-* **the step α** is the knob “how much to remember”: the weight of an old observation is (1 − α)ᵏ, and in a moving world that
+* **the step α** is the knob “how much to remember”: an observation k steps ago weighs α(1 − α)ᵏ, and the whole
+  older history together with the starting estimate keeps the share (1 − α)ᵏ — in a moving world that
   matters more than precision;
 * **compare distributions, not runs**: the spread of 1/n is twice as large, and one launch will not show it;
 * **every metric has its own truth**: the share of the current best and regret give one order, but different conclusions
