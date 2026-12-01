@@ -25,7 +25,7 @@ const TERMS_DIR = join(ROOT, 'src/content/terms');
 const { createIdNamer } = await import(fileURLToPath(new URL('../src/lib/headings.mjs', import.meta.url)));
 
 /** Группы раздела — должны совпадать с enum в src/content.config.ts. */
-const GROUPS = new Set(['osnovy', 'ocenivanie', 'bandity', 'strategii', 'glubokoe', 'izmereniya', 'agenty']);
+const GROUPS = new Set(['osnovy', 'ocenivanie', 'bandity', 'strategii', 'glubokoe', 'izmereniya', 'agenty', 'tipy']);
 
 /** Префиксы заголовков в блоке «где это в курсе». */
 const WHERE_PREFIXES = ['Семинар', 'Лабораторная', 'Лекция', 'Домашка', 'Тема'];

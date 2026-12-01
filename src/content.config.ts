@@ -231,7 +231,7 @@ const terms = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/terms' }),
   schema: z.object({
     title: z.string(),
-    group: z.enum(['osnovy', 'ocenivanie', 'bandity', 'strategii', 'glubokoe', 'izmereniya', 'agenty']),
+    group: z.enum(['osnovy', 'ocenivanie', 'bandity', 'strategii', 'glubokoe', 'izmereniya', 'agenty', 'tipy']),
     order: z.number().default(100),
     /** Одна строка «по-простому» — для списка и для шапки страницы. */
     short: z.string(),
