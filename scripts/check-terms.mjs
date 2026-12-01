@@ -11,7 +11,7 @@
  *   * ссылки на другие страницы курса (terms/seminars/labs/topics/homework/results),
  *     на файлы в public/ и на якоря — логика та же, что в headings.mjs;
  *   * дубли order внутри группы и дубли title;
- *   * «Пример для студентов» — раздел есть и встречается ровно один раз.
+ *   * «Пример» — раздел встречается ровно один раз.
  *
  * Результат: markdown-отчёт в stdout; ненулевой код возврата, если что-то сломано.
  */
@@ -194,8 +194,8 @@ for (const f of files) {
   seenTitle.set(fm.title, f);
 
   const body = fm._body;
-  const examples = (body.match(/^## Пример для студентов$/gm) ?? []).length;
-  if (examples > 1) exampleIssues.push([f, `раздел «Пример для студентов» встречается ${examples} раза`]);
+  const examples = (body.match(/^## Пример$/gm) ?? []).length;
+  if (examples > 1) exampleIssues.push([f, `раздел «Пример» встречается ${examples} раза`]);
 
   const re = /\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g;
   let m;
@@ -215,7 +215,7 @@ console.log(`\n## Битые ссылки и якоря (${problems.length})\n`)
 for (const [f, place, msg] of problems) console.log(`- \`${f}\` ${place}: ${msg}`);
 console.log(`\n## Тело: ссылки без /about (${linkIssues.length})\n`);
 for (const [f, msg] of linkIssues) console.log(`- \`${f}\`: ${msg}`);
-console.log(`\n## Раздел «Пример для студентов» (${exampleIssues.length})\n`);
+console.log(`\n## Раздел «Пример» (${exampleIssues.length})\n`);
 for (const [f, msg] of exampleIssues) console.log(`- \`${f}\`: ${msg}`);
 
 const total = fmIssues.length + problems.length + linkIssues.length + exampleIssues.length;
