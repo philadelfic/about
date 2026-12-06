@@ -9,6 +9,8 @@ where:
     href: "/students/mai/rl/seminars/07-saper-4x4/#таблица-q-и-td-обновление"
   - title: "Семинар 8. Почему не всё влезает в таблицу"
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#почему-не-всё-влезает-в-таблицу"
+  - title: "Семинар 9. Таблица: знание — это записи"
+    href: "/students/mai/rl/seminars/09-tablica-ili-nejroset/#таблица-знание-это-записи"
 ---
 
 ## Что это

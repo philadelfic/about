@@ -9,6 +9,8 @@ where:
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#сколько-записей-у-трёх-игр"
   - title: "Семинар 8. Когда таблица, когда сеть"
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#когда-таблица-когда-сеть"
+  - title: "Семинар 9. Цена представления"
+    href: "/students/mai/rl/seminars/09-tablica-ili-nejroset/#цена-представления-627-записей-против-54-600-весов"
 ---
 
 ## Что это

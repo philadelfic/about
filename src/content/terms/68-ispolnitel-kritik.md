@@ -9,6 +9,8 @@ where:
     href: "/students/mai/rl/topics/05-sarsa-i-q-obuchenie/#исполнитель-критик-две-роли"
   - title: "Семинар 8. Одна строка вместо таблицы"
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#одна-строка-вместо-таблицы"
+  - title: "Семинар 9. Исполнитель и критик: две роли на том же переходе"
+    href: "/students/mai/rl/seminars/09-tablica-ili-nejroset/#исполнитель-и-критик-две-роли-на-том-же-переходе"
 ---
 
 ## Что это

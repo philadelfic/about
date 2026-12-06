@@ -9,6 +9,8 @@ where:
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#веса-это-и-есть-память"
   - title: "Семинар 8. Как сохранить обученное"
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#как-сохранить-обученное-таблица-уходит-в-файл"
+  - title: "Семинар 9. Сеть: знание — это веса"
+    href: "/students/mai/rl/seminars/09-tablica-ili-nejroset/#сеть-знание-это-веса"
 ---
 
 ## Что это

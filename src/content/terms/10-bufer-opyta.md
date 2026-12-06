@@ -7,6 +7,8 @@ confusion: "С «памятью агента». Память — это веса
 where:
   - title: "Семинар 8. Формула TD и три опоры"
     href: "/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/#формула-td-и-три-опоры"
+  - title: "Семинар 9. Пять заблуждений"
+    href: "/students/mai/rl/seminars/09-tablica-ili-nejroset/#пять-заблуждений"
 ---
 
 ## Что это
