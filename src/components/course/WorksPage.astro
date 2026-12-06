@@ -279,6 +279,14 @@ const cardData = {
       </p>
     )}
 
+    <div class="notice">
+      <p>
+        {langEn
+          ? 'Not all results are posted yet. The table is updated as works are graded.'
+          : 'Не все результаты ещё вывешены. Таблица пополняется по мере проверки работ.'}
+      </p>
+    </div>
+
     {sortedRows.length === 0 ? (
       <p class="muted">{langEn ? 'No works checked yet.' : 'Работы ещё не проверены.'}</p>
     ) : (
