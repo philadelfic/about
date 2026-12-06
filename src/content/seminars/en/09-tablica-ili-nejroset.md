@@ -1,7 +1,7 @@
 ---
 number: 9
 title: "Where the knowledge of an agent lives: a table or a net?"
-summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, out of 376 431 “position — move” pairs only 2 667 repeated (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions in pairs and with diagrams; the written exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
+summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, out of 376 431 “position — move” pairs only 2 667 repeated (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions in pairs and with diagrams; the exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
 date: "01.12.2026 · 04.12.2026"
 covered:
   - "Opened with the bridge from session eight: there we had already answered why chess needs a net, here we worked out how exactly a table and a net store and read values"
@@ -15,7 +15,7 @@ covered:
   - "Went through one symbolic TD transition (s, a, r, s′): the table moves one record towards the TD target, the net — with a step over the weights θ; memorised the phrase “the same idea of TD learning does not mean the same way of storing and updating value”"
   - "Took apart five misconceptions: a net is not a big table, a buffer is not knowledge, an answer on a new state is not a guarantee of correctness, generalisation is not always a benefit, the TD idea is shared"
   - "On the same transition introduced the actor and the critic: the critic evaluates a move through Q(s, a), the actor holds the preferences π(a|s), the TD error trains both; in ordinary Q-learning there is no separately trained actor"
-  - "Closed with the written exit question: why does one TD update change one record in the table, and in a net — the estimates of many states"
+  - "Closed with the exit question: why does one TD update change one record in the table, and in a net — the estimates of many states"
 tasks:
   - title: "Task 1. Where is the value stored?"
     text: "You are given a pair (s, a). Imagine the table is opened and you look inside the net: what lies there? The answer is two or three sentences in your own words and necessarily with an example: from tic-tac-toe, from the snake game or from the lab."
@@ -46,12 +46,11 @@ walkthrough of the session; the slides it refers to are in the decks from the ma
 
 ## What we did in this session
 
-Ninety minutes, seven blocks: the bridge from session eight and the hook “where knowledge lives”
-(ten minutes), storage and reading (fifteen), four questions in pairs checked with the whole class
-(twenty), one symbolic TD transition (twenty), the comparison and five misconceptions (twelve),
-actor–critic (seven), the summary and the written exit question (six). We worked with questions,
-diagrams and written answers — that is exactly why this page has not a single command and not a
-single run.
+The session ran in seven blocks: the bridge from session eight and the hook “where knowledge
+lives”, storage and reading, four questions in pairs checked with the whole class, one symbolic
+TD transition, the comparison and five misconceptions, actor–critic, the summary and the exit
+question. We worked with questions and diagrams — that is exactly why this page has not a single
+command and not a single run.
 
 ## The bridge from session eight: from “why” to “how”
 
@@ -145,7 +144,9 @@ matters is not “how much” but “what is done with it”.
 The goal of training is the same: move the estimate towards the TD target assembled from the
 reward and the estimate of the next state. On slide 22 it looks like this:
 
-![The TD target: y = r + γ · max Q(s′, a)](/img/course/rl/s9-td-target.png)
+$$
+y = r + \gamma \cdot \max_{a'} Q(s', a')
+$$
 
 This target is called the TD target, and the difference between the target and the prediction is
 the TD error: “got minus expected”. What the table and the net share is precisely the idea of
@@ -158,28 +159,44 @@ What differs is what the move is performed on:
 - the net makes a step over **the vector of weights θ** — and those weights take part in computing
   the estimates for many inputs, so after the update other predictions can shift too.
 
-Both update lines, from the deck, one under the other:
+Both update lines, one under the other (α — the same learning step as in the tabular update):
 
-![The tabular update: Q(s, a) ← Q(s, a) + α · (y − Q(s, a)) — moving one record towards the target](/img/course/rl/s9-table-update.png)
+$$
+Q(s,a) \leftarrow Q(s,a) + \alpha \,\big(y - Q(s,a)\big)
+$$
 
-![The net update: θ ← θ − η · ∇θ(y − Qθ(s, a)) — a step of the weights towards the same target](/img/course/rl/s9-net-update.png)
+$$
+\theta \leftarrow \theta + \alpha \,\big(y - Q_\theta(s,a)\big)\,\nabla_\theta Q_\theta(s,a)
+$$
 
-The step over the weights θ turns the weights so that the error decreases — this is a gradient
-step. How exactly it is computed was not covered in the session: what matters to us is not “how it
-was computed” but “what it touches” — and it touches the shared weights, through which all inputs
-pass at once.
+The step over the weights θ shifts the weights so that the error decreases — this is a gradient
+step, and $\nabla_\theta Q_\theta(s, a)$ is the direction in which the estimate $Q_\theta(s, a)$
+grows, so the step goes the opposite way. How exactly this gradient is computed was not covered in
+the session: what matters to us is not “how it was computed” but “what it touches” — and it touches
+the shared weights, through which all inputs pass at once.
 
 The phrase of the session, verbatim:
 
 > The same idea of TD learning does not mean the same way of storing and updating value.
 
-The diagram we assembled with the whole class (slide 19), in two columns — five rows:
+The final table of the session is on slide 26, six rows:
 
-- storage: a record `Q(s, a)` — the shared weights θ;
-- reading: a lookup by the key — a computation over the weights;
-- a new state: no key — a new input;
-- an update: one record — a step over θ;
-- the side effect: none — other estimates shift.
+| Aspect | Table | Net |
+|---|---|---|
+| Storage | an explicit record `Q(s, a)` | shared weights θ |
+| Reading | lookup by the key | computation over the weights |
+| Update | one record changes | the weight vector changes |
+| A new state | a new key, no estimate | a new input, a number is there |
+| Generalisation | none | carry-over through shared weights |
+| Interference | none | can worsen other estimates |
+
+And five conclusions from the next slide:
+
+1. the table stores “state — action” pairs, the net — parameters;
+2. reading — a lookup or a computation;
+3. an update — local or shared;
+4. a new state — a new key or a new input;
+5. generalisation does not guarantee correctness.
 
 ## Five misconceptions
 
@@ -199,7 +216,7 @@ Before the summary we took apart five statements, each of which sounds plausible
 
 ## The actor and the critic: two roles on the same transition
 
-The last seven minutes — two new words on the same TD transition. We started with the phrase: “we
+On the same TD transition two new words appeared. We started with the phrase: “we
 have just been training a critic, we simply had not called it by that word yet”.
 
 ![The actor — the environment — the critic: the critic computes the error “target minus prediction” and learns on it, the actor receives a signal](/img/course/rl/s9-actor-critic.png)
@@ -220,7 +237,7 @@ come. Here the goal was different: an exact model of the two roles.
 
 ## The exit question
 
-The written question that everyone answered on a sheet of paper at the end of the session:
+The question the session approached its summary with:
 
 > Why does one TD update change one record in the table, while in a net it can affect the estimates
 > of many states?
