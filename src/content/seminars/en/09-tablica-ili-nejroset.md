@@ -36,8 +36,8 @@ materials:
     href: "/files/course/rl/sem9/s9-tablica-ili-nejroset-gr-m80-202-04.12.2026.pptx"
   - title: "Question cards for pair work (MD, in Russian)"
     href: "/files/course/rl/sem9/kartochki-voprosy-dlya-par.md"
-  - title: "Concepts: the terms of the course — index (in Russian)"
-    href: "/students/mai/rl/terms/"
+  - title: "Concepts: the terms of the course — index"
+    href: "/en/students/mai/rl/terms/"
 ---
 
 The session is conceptual: not a single run of code in ninety minutes. One question — where the
@@ -286,9 +286,9 @@ the section about one TD transition.
   26 and 27; actor–critic — slide 30.
 - The question cards are in the materials (in the session the questions were on slide 16, the
   check — on slides 17–19); above on the page every question has a walkthrough.
-- The terms of the session are in the course “Concepts”: [Value table](/students/mai/rl/terms/69-tablica-cennostey/),
-  [Weights (net parameters)](/students/mai/rl/terms/08-vesa/), [Value function approximation](/students/mai/rl/terms/67-approksimaciya-funkcii-cennosti/),
-  [Interference](/students/mai/rl/terms/126-interferenciya/), [Actor–critic](/students/mai/rl/terms/68-ispolnitel-kritik/).
+- The terms of the session are in the course “Concepts”: [Value table](/en/students/mai/rl/terms/69-tablica-cennostey/),
+  [Weights (net parameters)](/en/students/mai/rl/terms/08-vesa/), [Value function approximation](/en/students/mai/rl/terms/67-approksimaciya-funkcii-cennosti/),
+  [Interference](/en/students/mai/rl/terms/126-interferenciya/), [Actor–critic](/en/students/mai/rl/terms/68-ispolnitel-kritik/).
 - For the exam: the main questions are 7 (RL in tic-tac-toe), 21 (actor–critic) and 22 (function
   approximation with neural nets); support — 8 (tabular methods) and 13 (the fundamental property
   of the state value function — the very “an update changes the estimates of other states”).
