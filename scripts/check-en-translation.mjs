@@ -115,7 +115,7 @@ export function checkPair(ruPath, enPath) {
 /** Все пары «русский файл → его en/-двойник» в коллекциях курса. */
 export function findPairs() {
   const pairs = [];
-  for (const collection of ['topics', 'seminars', 'homework', 'labs', 'results']) {
+  for (const collection of ['topics', 'seminars', 'homework', 'labs', 'results', 'terms']) {
     const dir = join(contentDir, collection);
     const enDir = join(dir, 'en');
     if (!existsSync(enDir)) continue;

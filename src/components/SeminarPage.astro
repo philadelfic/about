@@ -70,6 +70,9 @@ const belongsTo = (task: { group?: string }, group: string) => {
   const value = groupKey(task.group);
   return value === '' || value === group;
 };
+// Переключатель А/Б нужен только когда у задач реально есть группы; если все
+// задачи общие (group пуст), вкладки декоративны — рисуем один список без них.
+const hasTaskGroups = item.data.tasks.some((task) => groupKey(task.group) !== '');
 const taskGroups = groupNames.map((group) => ({
   group,
   items: item.data.tasks
@@ -144,7 +147,9 @@ const toc = [
       <div class="panel" id={anchor.tasks} data-task-switch>
         <b>{t.tasksTitle}</b>
 
-        {taskGroups.map((group) => (
+        {taskGroups
+          .filter((group) => hasTaskGroups || group.group === 'А')
+          .map((group) => (
           <ol class="tasks task-group" data-task-group={group.group} hidden={group.group !== 'А'}>
             {group.items.length > 0 ? (
               group.items.map((task) => (
@@ -176,18 +181,20 @@ const toc = [
           </ol>
         ))}
 
-        <div class="group-switch" role="tablist" aria-label={t.groupAria}>
-          {taskGroups.map((group) => (
-            <button
-              type="button"
-              role="tab"
-              data-group={group.group}
-              aria-selected={group.group === 'А' ? 'true' : 'false'}
-            >
-              {groupLabel(group.group, lang)}
-            </button>
-          ))}
-        </div>
+        {hasTaskGroups && (
+          <div class="group-switch" role="tablist" aria-label={t.groupAria}>
+            {taskGroups.map((group) => (
+              <button
+                type="button"
+                role="tab"
+                data-group={group.group}
+                aria-selected={group.group === 'А' ? 'true' : 'false'}
+              >
+                {groupLabel(group.group, lang)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     )}
 

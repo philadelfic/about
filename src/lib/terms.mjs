@@ -9,8 +9,11 @@ export const TERM_GROUPS = [
   { key: 'osnovy', ru: 'Основы: агент, среда, награда', en: 'Foundations: agent, environment, reward' },
   { key: 'ocenivanie', ru: 'Оценивание: V, Q, TD', en: 'Evaluation: V, Q, TD' },
   { key: 'bandity', ru: 'Многорукий бандит', en: 'Multi-armed bandit' },
+  { key: 'strategii', ru: 'Стратегии и турниры', en: 'Strategies and tournaments' },
   { key: 'glubokoe', ru: 'Глубокое обучение с подкреплением', en: 'Deep reinforcement learning' },
   { key: 'izmereniya', ru: 'Измерения и статистика', en: 'Measurements and statistics' },
+  { key: 'agenty', ru: 'Агентные системы: рой и субагент', en: 'Agent systems: swarm and subagent' },
+  { key: 'tipy', ru: 'Типы обучения в ML', en: 'Types of learning in ML' },
 ];
 
 /** Подпись группы на языке страницы. */

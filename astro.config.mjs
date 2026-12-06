@@ -27,6 +27,31 @@ function rehypeBaseImages() {
 }
 
 /**
+ * Внутренние ссылки в markdown пишем от корня сайта: [текст](/students/mai/rl/...).
+ * Этот плагин добавляет к ним базовый префикс, как rehypeBaseImages делает для
+ * картинок, — иначе на GitHub Pages они ведут мимо /about и отдают 404.
+ * Ссылки, уже начинающиеся с /about, якоря (#...) и внешние не трогаем.
+ */
+function rehypeBaseLinks() {
+  return (tree) => {
+    const walk = (node) => {
+      if (
+        node.type === 'element' &&
+        node.tagName === 'a' &&
+        typeof node.properties?.href === 'string' &&
+        node.properties.href.startsWith('/') &&
+        !node.properties.href.startsWith(`${base}/`) &&
+        !node.properties.href.startsWith('//')
+      ) {
+        node.properties.href = base + node.properties.href;
+      }
+      if (Array.isArray(node.children)) node.children.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+/**
  * Таблицы в markdown оборачиваем в прокручиваемый блок: широкая таблица на узком
  * экране иначе растягивает всю страницу. Скроллится сама таблица, текст — нет.
  */
@@ -82,6 +107,6 @@ export default defineConfig({
   build: { format: 'directory' },
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeBaseImages, rehypeKatex, rehypeHeadingIds, rehypeTableWrap],
+    rehypePlugins: [rehypeBaseImages, rehypeBaseLinks, rehypeKatex, rehypeHeadingIds, rehypeTableWrap],
   },
 });
