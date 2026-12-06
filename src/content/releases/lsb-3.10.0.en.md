@@ -19,11 +19,19 @@ The eight generative operations got a validator: a contract violation maps to a 
 
 ## 🧮 One outcome — one counter
 
-The repair counters became per-operation: the block of an operation in `/health.operations` is the slice of the repair journal by its own slot, and the blocks sum to the global snapshot. There are seven outcomes, each with its own counter: a validator refusal is `off_contract` (including the legitimate coverage-contract refusal of a merge — the pair is deferred, not broken), a transport failure is `transport`, and it never grows the quarantine; a reasoning runaway is `runaway`. A timeout is its own story: exactly one model call, the carrier applied, the job goes to quarantine — instead of the old repeat by backoff.
+The repair counters became per-operation: the block of an operation in `/health.operations` is the slice of the repair journal by its own slot, and the blocks sum to the global snapshot. There are seven outcomes, each with its own counter: a validator refusal is `off_contract` (including the legitimate coverage-contract refusal of a merge — the pair is deferred, not broken), a transport failure is `transport`, and it never grows the quarantine; a reasoning runaway is `runaway`. A timeout is its own story: exactly one model call, the carrier applied, the job goes to quarantine — instead of the old repeat by backoff. The reasoning runaway on merge and split is classified on its own: an empty `content` with `done_reason = length` and a huge reasoning block lands in its own `budget_eaten_by_reasoning` quarantine counter instead of polluting the contract counters (regression-tested for merge and split).
 
 ## ✍️ Quarantine is released by an edit
 
 Editing the note text releases the freeze for all three carriers: summarize, title and classify. The mechanics used to exist only for summarize — frozen headings and classifications waited for an operator.
+
+## 🧯 A merge that does not fit keeps the facts apart
+
+A merge that would not fit the facts no longer smooths the discrepancy: the pair gets a sticky `conflict` link — it survives note edits and is released only by an actual merge. One `dedup_conflict` journal event per pair; the `note_conflict` warning survives edits and goes away with the merge. The environment map degrades to `auto` when nothing but conflict pairs remains.
+
+## 🧹 Storage hygiene
+
+The trash got a TTL — `TRASH_RETENTION_DAYS` (0..3650): the recheck predicate keeps a note edited after the cleanup window opened from being deleted, and the second cleanup pass lives in the expiration job. `/health` carries trash and backup counters; the merge journal is written inside the merge transaction; merge lookups get the `find_merge_entry` hint.
 
 ## 🔪 The slot mode is cut out
 
@@ -38,8 +46,8 @@ An on-demand background loop that fell asleep over a non-empty queue no longer s
 - the `decision` channel in `/health.operations`: the decision operation reports its model, provider and source like every other operation;
 - frozen carriers are visible in `/health.queues`: a job waiting for a human shows up as `attention` instead of vanishing from the counters;
 - the acceptance runner reads the contour dynamically — the data root from the container mount, the windows from the slot pause, the version from the image: no more false reds (PASS 174, FAIL 0);
-- the dedup judge ships to prod in the `binary` mode — the behavior is unchanged, the multi-label scheme waits for a calibration reference;
-- the trash TTL (`TRASH_RETENTION_DAYS`): cleanup is disabled in prod (0) until a separate decision; the merge conflict kind (`kind=conflict`) is active together with dedup — dedup is off in prod;
+- the dedup judge became multi-label and ships in the `binary` mode: `conflict`/`related` verdicts alongside `duplicate`/`unique`, judged pairs are sticky — not inherited by merge parts, so no false conflicts on parts; `DEDUP_ACTION_MODE=binary` is the default: the prod behavior is unchanged until the owner flips it after the kappa reference and the A/B polygon; the non-binary modes are gated by a daily quota of auto-actions (20/day, floor 0.80);
+- the trash TTL (`TRASH_RETENTION_DAYS`): cleanup is disabled in prod (0) until a separate decision;
 - rolled out to prod on 2026-12-06: the downtime was about 5 minutes, the smoke test is green, no data loss (1345 notes); dedup stays off in prod, the judge queue (542 pending) is on the owner: enable dedup or cancel the backlog.
 
 ## 📦 Upgrade
