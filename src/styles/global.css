@@ -1344,6 +1344,12 @@ body.theme-t1 .course-nav a[aria-current='page'] .num {
   color: rgba(255, 255, 255, 0.75);
 }
 
+/* Даты в активном пункте меню: серый .muted на синей плашке почти не читается
+   (контраст ~1,5:1) — на плашке даты тоже белые, как текст пункта. */
+body.theme-t1 .course-nav a[aria-current='page'] .muted {
+  color: #ffffff;
+}
+
 body.theme-t1 .course-nav h2 {
   font-weight: 600;
   letter-spacing: 0.1em;

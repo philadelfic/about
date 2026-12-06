@@ -31,7 +31,8 @@ const link = (value: string) => (value.startsWith('http') ? value : withBase(val
 const slug = (entry: any) => termSlug(entry.id);
 ---
 
-<BaseLayout title={item.data.title} description={item.data.short} altHref="en/students/mai/rl/terms/">
+<!-- EN-версии «Разбора понятий» нет: без altHref переключатель языка не рисуется. -->
+<BaseLayout title={item.data.title} description={item.data.short}>
   <div class="course">
     <CourseNav current={current} lang={lang} />
     <div>

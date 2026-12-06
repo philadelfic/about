@@ -1,7 +1,7 @@
 ---
 number: 9
 title: "Where the knowledge of an agent lives: a table or a net?"
-summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, out of 376 431 “position — move” pairs only 2 667 repeated (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions in pairs and with diagrams; the exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
+summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, 376 431 occurrences of “position — move” pairs included only 2 667 repeat visits (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions in pairs and with diagrams; the exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
 date: "01.12.2026 · 04.12.2026"
 covered:
   - "Opened with the bridge from session eight: there we had already answered why chess needs a net, here we worked out how exactly a table and a net store and read values"
@@ -55,9 +55,10 @@ command and not a single run.
 ## The bridge from session eight: from “why” to “how”
 
 In session eight we answered why chess needs a net: there are of the order of 10⁴⁷ positions, and
-in fifty random games only 2 667 repeats of “position — move” pairs were found out of 376 431 —
-that is 0.7 %. A table learns on a repeated visit of a pair, and there is almost no second visit.
-The full numeric walkthrough is on [the page of session eight](/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/);
+in fifty random games “position — move” pairs occurred 376 431 times, 373 764 of them unique — so
+there were only 2 667 extra repeats (second and later visits), that is 0.7 % of all occurrences. A
+table learns on a repeated visit of a pair, and there is almost no second visit.
+The full numeric walkthrough is on [the page of session eight](/en/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/);
 here it is the starting point.
 
 The new question is “how”: how exactly a table and a net store values, how they read them and what
@@ -71,6 +72,8 @@ estimate out of it in two ways — a lookup in the table and a pass through the 
 one step of training on it: how both the table and the net are updated by this position.
 
 ![The running example of the session: a tic-tac-toe board before the move; action a — X in the centre, after the move — state s′, the game is not final](/img/course/rl/s9-krestiki-state.png)
+
+*The diagrams are clickable — click a picture to zoom in.*
 
 ## The table: knowledge is records
 
@@ -86,7 +89,7 @@ experience.
 How knowledge sits in the table and what one update does to it — on the diagram: the transition
 hits one record and moves it towards the target, the neighbouring records are not touched.
 
-![The table: before the update the records hold ready values; the TD transition (s, a, r, s′) moves one record towards the target q + α·(y − q), the neighbouring records are not touched](/img/course/rl/s9-table-record.png)
+![The table: before the update — the records Q(s₁, a₁), Q(s, a), Q(s₂, a₂); the TD transition (s, a, r, s′) with target y moves the record Q(s, a) — Q(s, a) + α·(y − Q(s, a)); the neighbouring records are not touched](/img/course/rl/s9-table-record.png)
 
 ## The net: knowledge is weights
 
@@ -104,7 +107,7 @@ How knowledge sits in the net and what one update does to it — on the diagram:
 weights θ touches not one input but all of them at once, so the estimates of other states shift
 too.
 
-![The net: knowledge — the shared weights θ; the TD transition makes a step over the weights, and through the shared weights the estimates of other states shift — for better or worse, we do not choose in advance](/img/course/rl/s9-net-weights.png)
+![The net: knowledge — the shared weights θ; the TD transition (s, a, r, s′) makes a step over the weights — through the shared weights the estimates s₁, s₂, s₃ can shift, and we do not choose in advance where](/img/course/rl/s9-net-weights.png)
 
 The snake game makes the difference vivid: the food moved — and for the table that is a new key it
 does not have, while for the net it is a new input of the very same function. The storage mechanism
@@ -138,9 +141,10 @@ Why 627 records when there are 3 307 pairs. In the table of lab 1 the key is not
 moves. So there is one record per non-final position, at most 627; 3 307 is how many keys there
 would be if the table kept every pair separately.
 
-And a reminder from session eight: in chess the table runs not into memory but into repeats — out
-of 376 431 “position — move” pairs only 2 667 repeated, 0.7 %. In a small game the table fits and
-honestly learns on repeats; in a big one there are simply too many new positions.
+And a reminder from session eight: in chess the table runs not into memory but into repeats —
+376 431 occurrences of “position — move” pairs include only 2 667 repeat visits (0.7 %). In a
+small game the table fits and honestly learns on repeats; in a big one there are simply too many
+new positions.
 
 ![The price of representation: a table — at most 627 records, one per position; a net — 54 600 shared weights](/img/course/rl/s9-price.png)
 
@@ -185,6 +189,18 @@ step, and $\nabla_\theta Q_\theta(s, a)$ is the direction in which the estimate 
 grows, so the step goes the opposite way. How exactly this gradient is computed was not covered in
 the session: what matters to us is not “how it was computed” but “what it touches” — and it touches
 the shared weights, through which all inputs pass at once.
+
+In the session the step was worked through in symbols; for self-checking, here is a worked
+example. **The numbers are made up: this is not a run result and not a value from lab 1.** Suppose
+the record Q(s, a) held 10 and the TD target came out as y = 30. The error is y − Q(s, a) = 20:
+the outcome was better than expected. The step α = 0.1 is the share of the “target − estimate”
+difference taken into the estimate in one step: Q(s, a) ← 10 + 0.1 · 20 = 12. The record did not
+jump to the target 30 but moved towards it: the gap was 20, now it is 18. The other records — say
+Q(s₁, a₁) — are exactly as they were. With a target below the estimate the error would be
+negative, and the record would move down, towards the target. For a net the same example is not
+computed with numbers: the target and the error are the same, but the step is made by the weights
+θ — how much the estimate Q(s, a) changes, and whether the estimates of other states shift,
+depends on the weights and on how similar the inputs are.
 
 The phrase of the session, verbatim:
 
@@ -280,10 +296,12 @@ the section about one TD transition.
 ## The link to lab 1
 
 Lab 1 has already been handed out (due by 08.12.2026; the current statement, the file kit, the
-acceptance criterion and the deadlines are on [the lab 1 page](/students/mai/rl/labs/01-krestiki-noliki/)),
+acceptance criterion and the deadlines are on [the lab 1 page](/en/students/mai/rl/labs/01-krestiki-noliki/)),
 and the choice from this seminar is directly about it: the mandatory track of the lab is tabular
 TD(0), where knowledge lives in records; a net instead of a table is an optional bonus track, where
 knowledge moves into the weights. This seminar adds no new mandatory code.
 
-The next practice session is work on the lab: bring questions about the problem statement, not
-about the formatting.
+**The next practice session is not work on lab 1.** Session 10 (08.12 — М80-203СВ-25,
+11.12 — М80-202СВ-25) is a webinar, “Car fleet: from problem description to an MDP”, the first
+session of the lab 3 block; the format changed on 05.12. Lab 1 gets only a deadline reminder
+there — due by 08.12, submit to the chat; no review of the works is scheduled.
