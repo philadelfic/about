@@ -83,6 +83,11 @@ symmetries. Only non-final positions go into the table, so it holds no more than
 number is small exactly because the game is small: every record is a separate fact assembled from
 experience.
 
+How knowledge sits in the table and what one update does to it — on the diagram: the transition
+hits one record and moves it towards the target, the neighbouring records are not touched.
+
+![The table: before the update the records hold ready values; the TD transition (s, a, r, s′) moves one record towards the target q + α·(y − q), the neighbouring records are not touched](/img/course/rl/s9-table-record.png)
+
 ## The net: knowledge is weights
 
 In a net there is no separate value for a pair at all. The state goes in as an input, then a
@@ -94,6 +99,12 @@ any input, including a state it has never seen — but producing a number does n
 is correct. Second: similar inputs pass through the same weights, so a regularity carries over from
 some states to others — this is both the source of generalisation and the cause of interference: an
 update on one input can worsen the estimates of others.
+
+How knowledge sits in the net and what one update does to it — on the diagram: a step over the
+weights θ touches not one input but all of them at once, so the estimates of other states shift
+too.
+
+![The net: knowledge — the shared weights θ; the TD transition makes a step over the weights, and through the shared weights the estimates of other states shift — for better or worse, we do not choose in advance](/img/course/rl/s9-net-weights.png)
 
 The snake game makes the difference vivid: the food moved — and for the table that is a new key it
 does not have, while for the net it is a new input of the very same function. The storage mechanism
