@@ -64,6 +64,13 @@ The new question is “how”: how exactly a table and a net store values, how t
 physically changes at one TD update. We already knew the “why”; without the “how”, replacing a
 table with a net stays a trick, not a mechanism.
 
+The running example of the session is a single tic-tac-toe position. The state `s` is the board
+before the move, the action `a` is X in the centre, after the move there is the new state `s′`, and
+the game is not final yet. We returned to this one position for the whole session: first we got an
+estimate out of it in two ways, then we trained both the table and the net on it.
+
+![The running example of the session: a tic-tac-toe board before the move; action a — X in the centre, after the move — state s′, the game is not final](/img/course/rl/s9-krestiki-state.png)
+
 ## The table: knowledge is records
 
 In a table the value lies explicitly: the pair “state, action” is a key, and behind it one number
@@ -91,6 +98,14 @@ The snake game makes the difference vivid: the food moved — and for the table 
 does not have, while for the net it is a new input of the very same function. The storage mechanism
 does not change because of the “new position”.
 
+![The position of the snake is a state: the food moved, for the agent that is a new state s′ and a new snake body](/img/course/rl/s9-snake-state.png)
+
+Both paths to the estimate are on one diagram from the deck: on top the table (the key “s, a”
+leads to a ready record), below the net (the input `x` and the weights θ lead to a computation).
+The result is the same — the estimate `Q(s, a)` — but it lives in different places.
+
+![Two paths to the estimate Q(s, a): a table — the key “s, a” and a record; a net — the input x, the weights θ and a computation](/img/course/rl/s9-two-paths.png)
+
 ## The price of representation: 627 records against 54 600 weights
 
 The only numeric slide of the session is “The price of representation”. The numbers are checked
@@ -106,19 +121,33 @@ it — the conclusion of session eight: in chess what stops the table is not mem
 of repeats (0.7 %). In a small game the table fits and honestly learns on repeats; in a big one
 there are simply too many new places.
 
+![The price of representation: a table — at most 627 records, one per position; a net — 54 600 shared weights](/img/course/rl/s9-price.png)
+
 ## One TD transition: what changes at training
 
 The heart of the session is one symbolic transition: `s` — the state before the move, `a` — the
 chosen action, `r` — the reward that arrived, `s′` — the state we ended up in. No numbers: what
 matters is not “how much” but “what is done with it”.
 
+![One symbolic transition s → a → r → s′: one TD target — the table updates a record, the net — the weights θ](/img/course/rl/s9-td-transition.png)
+
 The goal of training is the same: move the estimate towards the TD target assembled from the
-reward and the estimate of the next state. What differs is what the move is performed on:
+reward and the estimate of the next state. On the board it looks like this:
+
+![The TD target: y = r + γ · max Q(s′, a)](/img/course/rl/s9-td-target.png)
+
+What differs is what the move is performed on:
 
 - the table updates **one chosen record** `Q(s, a)` — neighbouring records are not touched, there
   is no side effect;
 - the net makes a step over **the vector of weights θ** — and those weights take part in computing
   the estimates for many inputs, so after the update other predictions can shift too.
+
+Both update lines, from the deck, one under the other:
+
+![The tabular update: Q(s, a) ← Q(s, a) + α · (y − Q(s, a)) — moving one record towards the target](/img/course/rl/s9-table-update.png)
+
+![The net update: θ ← θ − η · ∇θ(y − Qθ(s, a)) — a step of the weights towards the same target](/img/course/rl/s9-net-update.png)
 
 The phrase of the session, verbatim:
 
@@ -152,6 +181,8 @@ Before the summary we took apart five statements, each of which sounds plausible
 
 The last seven minutes — two new words on the same TD transition. We started with the phrase: “we
 have just been training a critic, we simply had not called it by that word yet”.
+
+![The actor — the environment — the critic: the critic computes the error “target minus prediction” and learns on it, the actor receives a signal](/img/course/rl/s9-actor-critic.png)
 
 - **The critic** evaluates an action through the already familiar `Q(s, a)`. Its function can be
   stored in a table as well as in a net.
