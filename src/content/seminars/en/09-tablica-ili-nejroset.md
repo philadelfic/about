@@ -4,13 +4,13 @@ title: "Where the knowledge of an agent lives: a table or a net?"
 summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, out of 376 431 “position — move” pairs only 2 667 repeated (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions in pairs and with diagrams; the written exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
 date: "01.12.2026 · 04.12.2026"
 covered:
-  - "Opened with the bridge from session eight: there we answered why chess needs a net (repeats of “position — move” pairs are only 0.7 %), here we worked out how exactly a table and a net store and read values"
+  - "Opened with the bridge from session eight: there we had already answered why chess needs a net, here we worked out how exactly a table and a net store and read values"
   - "Posed the main question of the session: what exactly changes at training — one record in the table or the shared weights of a function"
   - "Took apart storage: in a table — an explicit record under the key “state, move”, in a net — shared weights through which the estimate is computed"
   - "Compared reading: a table looks up the key, a net makes a forward pass; the table has no record for an unfamiliar key, while the net will produce a number for any input — but that does not mean the number is correct"
   - "Went through the snake game: the food moved — for the table that is a new key, for the net a new input of the same function; shared weights are both the source of generalisation and the cause of interference"
   - "Counted the price of representation: 5 478 reachable positions in tic-tac-toe, 765 after symmetries, at most 627 non-final records in the table, against 54 600 weights of the chess net"
-  - "Worked in pairs on four cards: where the value is stored, what happens with a new state, why a net can generalise, how the experience buffer differs from the weights"
+  - "Worked in pairs on the four questions of slide 16: where the value is stored, what happens with a new state, why a net can generalise, how the experience buffer differs from the weights"
   - "Assembled a comparison diagram in two columns: storage, reading, a new state, an update and the side effect — the table has none, in the net other estimates shift"
   - "Went through one symbolic TD transition (s, a, r, s′): the table moves one record towards the TD target, the net — with a step over the weights θ; memorised the phrase “the same idea of TD learning does not mean the same way of storing and updating value”"
   - "Took apart five misconceptions: a net is not a big table, a buffer is not knowledge, an answer on a new state is not a guarantee of correctness, generalisation is not always a benefit, the TD idea is shared"
@@ -18,8 +18,8 @@ covered:
   - "Closed with the written exit question: why does one TD update change one record in the table, and in a net — the estimates of many states"
 tasks:
   - title: "Task 1. Where is the value stored?"
-    text: "You are given a pair (s, a). Imagine the table is opened and you look inside the net: what exactly lies there? The answer is two or three sentences in your own words and necessarily with an example: from tic-tac-toe, from the snake game or from the lab."
-    answer: "In the table — an explicit record of the “state — action” pair: enter by the key, read the ready value. In the net — the shared weights θ: there is no separate value for a pair, the estimate is computed by a forward pass over the input. Example: in tic-tac-toe the pair “position after the first move — move to the centre” is one row of the table, while in the net it is a set of weights from which a number is computed."
+    text: "You are given a pair (s, a). Imagine the table is opened and you look inside the net: what lies there? The answer is two or three sentences in your own words and necessarily with an example: from tic-tac-toe, from the snake game or from the lab."
+    answer: "In the table — an explicit record of the “state — action” pair: enter by the key, read the ready value. In the net — the shared weights θ: there is no separate value for a pair, the estimate is computed by a forward pass over the input. Example: in tic-tac-toe the pair “the position from the picture of the session — move to the centre” is one record of the table, while in the net it is a set of weights from which a number is computed."
   - title: "Task 2. What happens with a new state?"
     text: "A move is made, and a state appears that has never existed before. What will the table do with it? What will the net do with it?"
     answer: "The table looks up the new key and does not find it: no record — no value, the pair stays “unknown” until it appears in training. The net computes over the new input with the same function: it will always produce a number, but producing a number does not mean the number is correct."
@@ -27,7 +27,7 @@ tasks:
     text: "The net has never seen this state, yet it still produced estimates for its moves. Where does this ability come from, and what does it pay for itself with?"
     answer: "The estimate is computed by a function with shared weights: similar inputs pass through the same weights, and a regularity found on some states carries over to similar ones. But this is not a free benefit: an update of the weights on one input can worsen the estimates of others — the link works in both directions (interference)."
   - title: "Task 4. How does the experience buffer differ from the weights?"
-    text: "In DQN training an experience buffer lives next to the net. The fourth question is the most important one: what exactly remains from training — and what of it is knowledge and what is raw material?"
+    text: "Next to the net, in training, lives an experience buffer. The fourth question is the most important one: what exactly remains from training — and what of it is knowledge and what is raw material?"
     answer: "The buffer holds transitions — raw experience (s, a, r, s′) from which learning is yet to be extracted. The trained value function lives in the weights. The buffer can be thrown away — the trained agent stays the same; throw away the weights — and there is no agent. That is exactly why “the buffer is the knowledge of the net” is a misconception."
 materials:
   - title: "Deck of the session, group М80-203СВ-25 (01.12.2026) — PPTX, in Russian"
@@ -51,14 +51,15 @@ Ninety minutes, seven blocks: the bridge from session eight and the hook “wher
 (twenty), one symbolic TD transition (twenty), the comparison and five misconceptions (twelve),
 actor–critic (seven), the summary and the written exit question (six). We worked with questions,
 diagrams and written answers — that is exactly why this page has not a single command and not a
-single run: the seminar adds no new mandatory assignment, the homework stays the same (lab 1).
+single run.
 
 ## The bridge from session eight: from “why” to “how”
 
 In session eight we answered why chess needs a net: there are of the order of 10⁴⁷ positions, and
 in fifty random games only 2 667 repeats of “position — move” pairs were found out of 376 431 —
 that is 0.7 %. A table learns on a repeated visit of a pair, and there is almost no second visit.
-We do not repeat that walkthrough here — it is the starting point.
+The full numeric walkthrough is on [the page of session eight](/students/mai/rl/seminars/08-nejroset-vmesto-tablicy/);
+here it is the starting point.
 
 The new question is “how”: how exactly a table and a net store values, how they read them and what
 physically changes at one TD update. We already knew the “why”; without the “how”, replacing a
@@ -67,7 +68,8 @@ table with a net stays a trick, not a mechanism.
 The running example of the session is a single tic-tac-toe position. The state `s` is the board
 before the move, the action `a` is X in the centre, after the move there is the new state `s′`, and
 the game is not final yet. We returned to this one position for the whole session: first we got an
-estimate out of it in two ways, then we trained both the table and the net on it.
+estimate out of it in two ways — a lookup in the table and a pass through the net — and then walked
+one step of training on it: how both the table and the net are updated by this position.
 
 ![The running example of the session: a tic-tac-toe board before the move; action a — X in the centre, after the move — state s′, the game is not final](/img/course/rl/s9-krestiki-state.png)
 
@@ -108,18 +110,27 @@ The result is the same — the estimate `Q(s, a)` — but it lives in different 
 
 ## The price of representation: 627 records against 54 600 weights
 
-The only numeric slide of the session is “The price of representation”. The numbers are checked
-against the protocol:
+The only numeric slide of the session is slide fourteen, “The price of representation”:
 
 - tic-tac-toe: 5 478 reachable positions (final ones included), 765 after symmetries;
   “position, move” pairs over non-final positions — 16 167, 3 307 after symmetries;
 - the tic-tac-toe table: only non-final positions, that is at most 627 records;
 - the chess net of session eight (ChessNet): 54 600 parameters.
 
-On the slide the comparison stands as one pair: **627 records against 54 600 weights**. And next to
-it — the conclusion of session eight: in chess what stops the table is not memory but the absence
-of repeats (0.7 %). In a small game the table fits and honestly learns on repeats; in a big one
-there are simply too many new places.
+On the slide the comparison stands as one pair: **627 records against 54 600 weights**. Behind the
+number stands the main conclusion of the slide: the size of the net does not depend on the number
+of states. The board is bigger, there are more positions — and just as many weights. The table pays
+with size: a record for every seen pair. The net pays with accuracy: one and the same function over
+all inputs.
+
+Why 627 records when there are 3 307 pairs. In the table of lab 1 the key is not the pair
+“position — move” but the canonical position itself: what is stored is its value for the one who
+moves. So there is one record per non-final position, at most 627; 3 307 is how many keys there
+would be if the table kept every pair separately.
+
+And a reminder from session eight: in chess the table runs not into memory but into repeats — out
+of 376 431 “position — move” pairs only 2 667 repeated, 0.7 %. In a small game the table fits and
+honestly learns on repeats; in a big one there are simply too many new positions.
 
 ![The price of representation: a table — at most 627 records, one per position; a net — 54 600 shared weights](/img/course/rl/s9-price.png)
 
@@ -132,9 +143,13 @@ matters is not “how much” but “what is done with it”.
 ![One symbolic transition s → a → r → s′: one TD target — the table updates a record, the net — the weights θ](/img/course/rl/s9-td-transition.png)
 
 The goal of training is the same: move the estimate towards the TD target assembled from the
-reward and the estimate of the next state. On the board it looks like this:
+reward and the estimate of the next state. On slide 22 it looks like this:
 
 ![The TD target: y = r + γ · max Q(s′, a)](/img/course/rl/s9-td-target.png)
+
+This target is called the TD target, and the difference between the target and the prediction is
+the TD error: “got minus expected”. What the table and the net share is precisely the idea of
+moving towards this target.
 
 What differs is what the move is performed on:
 
@@ -148,6 +163,11 @@ Both update lines, from the deck, one under the other:
 ![The tabular update: Q(s, a) ← Q(s, a) + α · (y − Q(s, a)) — moving one record towards the target](/img/course/rl/s9-table-update.png)
 
 ![The net update: θ ← θ − η · ∇θ(y − Qθ(s, a)) — a step of the weights towards the same target](/img/course/rl/s9-net-update.png)
+
+The step over the weights θ turns the weights so that the error decreases — this is a gradient
+step. How exactly it is computed was not covered in the session: what matters to us is not “how it
+was computed” but “what it touches” — and it touches the shared weights, through which all inputs
+pass at once.
 
 The phrase of the session, verbatim:
 
@@ -195,8 +215,8 @@ have just been training a critic, we simply had not called it by that word yet�
   trained actor; in the actor–critic method the policy and the value function are two separately
   trained components.
 
-There was no policy gradient formula, no advantage and no code in the session — their place is in
-the topics to come. Here the goal was different: an exact model of the two roles.
+There was no policy gradient formula and no code in the session — their place is in the topics to
+come. Here the goal was different: an exact model of the two roles.
 
 ## The exit question
 
@@ -216,21 +236,26 @@ the section about one TD transition.
 - The main phrase, verbatim: “The same idea of TD learning does not mean the same way of storing
   and updating value”. The knowledge of an agent lives either in records or in weights; there is no
   third place for it.
+- And the conclusion of the comparison, straight from the slide: coverage of new states at the
+  price of the accuracy of old ones. Not “the net is better”, not “the net is worse” — a trade-off.
 - The slides of the deck worth opening again: the comparison of the table and the net — slides 19,
   26 and 27; actor–critic — slide 30.
-- The question cards the pairs worked with are in the materials; above on the page every question
-  has a walkthrough.
-- The terms of the session are in the course “Concepts”.
+- The question cards are in the materials (in the session the questions were on slide 16, the
+  check — on slides 17–19); above on the page every question has a walkthrough.
+- The terms of the session are in the course “Concepts”: [Value table](/students/mai/rl/terms/69-tablica-cennostey/),
+  [Weights (net parameters)](/students/mai/rl/terms/08-vesa/), [Value function approximation](/students/mai/rl/terms/67-approksimaciya-funkcii-cennosti/),
+  [Interference](/students/mai/rl/terms/126-interferenciya/), [Actor–critic](/students/mai/rl/terms/68-ispolnitel-kritik/).
 - For the exam: the main questions are 7 (RL in tic-tac-toe), 21 (actor–critic) and 22 (function
-  approximation with neural nets); support — 8 (tabular methods) and 13 (the property of the value
-  function through a TD update).
+  approximation with neural nets); support — 8 (tabular methods) and 13 (the fundamental property
+  of the state value function — the very “an update changes the estimates of other states”).
 
 ## The link to lab 1
 
-Lab 1 has already been handed out (due by 08.12.2026), and the choice from this seminar is directly
-about it: the mandatory track of the lab is tabular TD(0), where knowledge lives in records; a net
-instead of a table is an optional bonus track, where knowledge moves into the weights. This seminar
-adds no new mandatory code.
+Lab 1 has already been handed out (due by 08.12.2026; the current statement, the file kit, the
+acceptance criterion and the deadlines are on [the lab 1 page](/students/mai/rl/labs/01-krestiki-noliki/)),
+and the choice from this seminar is directly about it: the mandatory track of the lab is tabular
+TD(0), where knowledge lives in records; a net instead of a table is an optional bonus track, where
+knowledge moves into the weights. This seminar adds no new mandatory code.
 
 The next practice session is work on the lab: bring questions about the problem statement, not
 about the formatting.
