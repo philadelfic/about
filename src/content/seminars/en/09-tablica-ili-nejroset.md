@@ -1,7 +1,7 @@
 ---
 number: 9
 title: "Where the knowledge of an agent lives: a table or a net?"
-summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, 376 431 occurrences of “position — move” pairs included only 2 667 repeat visits (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions in pairs and with diagrams; the exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
+summary: "A conceptual session about where the knowledge of an agent physically lives. A table stores explicit values under the key “state — action”: reading is a search for a record, an update is a move of one record towards the TD target. A net stores shared weights θ: reading is a forward pass over the input, an update is a step over the weights, and through the shared weights the estimates of other states can shift too. The price of representation: in tic-tac-toe there are 5 478 reachable positions (765 after symmetries) and no more than 627 non-final records in the table, against 54 600 weights of the chess net; and in chess, 376 431 occurrences of “position — move” pairs included only 2 667 repeat visits (0.7 %) — a table has nothing to learn from. We went through one symbolic TD transition (s, a, r, s′), took apart five misconceptions — from “a net is a big table” to “generalisation is always useful” — and on the same transition introduced two roles: a critic, which evaluates actions through Q(s, a), and an actor with a policy π(a|s). No code was run in the session: we worked with questions and with diagrams; the exit question is why one TD update changes one record in the table, and in a net — the estimates of many states."
 date: "01.12.2026 · 04.12.2026"
 covered:
   - "Opened with the bridge from session eight: there we had already answered why chess needs a net, here we worked out how exactly a table and a net store and read values"
@@ -10,7 +10,7 @@ covered:
   - "Compared reading: a table looks up the key, a net makes a forward pass; the table has no record for an unfamiliar key, while the net will produce a number for any input — but that does not mean the number is correct"
   - "Went through the snake game: the food moved — for the table that is a new key, for the net a new input of the same function; shared weights are both the source of generalisation and the cause of interference"
   - "Counted the price of representation: 5 478 reachable positions in tic-tac-toe, 765 after symmetries, at most 627 non-final records in the table, against 54 600 weights of the chess net"
-  - "Worked in pairs on the four questions of slide 16: where the value is stored, what happens with a new state, why a net can generalise, how the experience buffer differs from the weights"
+  - "Went through the four questions of slide 16: where the value is stored, what happens with a new state, why a net can generalise, how the experience buffer differs from the weights"
   - "Assembled a comparison diagram in two columns: storage, reading, a new state, an update and the side effect — the table has none, in the net other estimates shift"
   - "Went through one symbolic TD transition (s, a, r, s′): the table moves one record towards the TD target, the net — with a step over the weights θ; memorised the phrase “the same idea of TD learning does not mean the same way of storing and updating value”"
   - "Took apart five misconceptions: a net is not a big table, a buffer is not knowledge, an answer on a new state is not a guarantee of correctness, generalisation is not always a benefit, the TD idea is shared"
@@ -34,8 +34,6 @@ materials:
     href: "/files/course/rl/sem9/s9-tablica-ili-nejroset-gr-m80-203-01.12.2026.pptx"
   - title: "Deck of the session, group М80-202СВ-25 (04.12.2026) — PPTX, in Russian"
     href: "/files/course/rl/sem9/s9-tablica-ili-nejroset-gr-m80-202-04.12.2026.pptx"
-  - title: "Question cards for pair work (MD, in Russian)"
-    href: "/files/course/rl/sem9/kartochki-voprosy-dlya-par.md"
   - title: "Concepts: the terms of the course — index"
     href: "/en/students/mai/rl/terms/"
 ---
@@ -47,7 +45,7 @@ walkthrough of the session; the slides it refers to are in the decks from the ma
 ## What we did in this session
 
 The session ran in seven blocks: the bridge from session eight and the hook “where knowledge
-lives”, storage and reading, four questions in pairs checked with the whole class, one symbolic
+lives”, storage and reading, four questions checked with the whole class, one symbolic
 TD transition, the comparison and five misconceptions, actor–critic, the summary and the exit
 question. We worked with questions and diagrams — that is exactly why this page has not a single
 command and not a single run.
@@ -284,8 +282,6 @@ the section about one TD transition.
   price of the accuracy of old ones. Not “the net is better”, not “the net is worse” — a trade-off.
 - The slides of the deck worth opening again: the comparison of the table and the net — slides 19,
   26 and 27; actor–critic — slide 30.
-- The question cards are in the materials (in the session the questions were on slide 16, the
-  check — on slides 17–19); above on the page every question has a walkthrough.
 - The terms of the session are in the course “Concepts”: [Value table](/en/students/mai/rl/terms/69-tablica-cennostey/),
   [Weights (net parameters)](/en/students/mai/rl/terms/08-vesa/), [Value function approximation](/en/students/mai/rl/terms/67-approksimaciya-funkcii-cennosti/),
   [Interference](/en/students/mai/rl/terms/126-interferenciya/), [Actor–critic](/en/students/mai/rl/terms/68-ispolnitel-kritik/).
