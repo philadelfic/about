@@ -60,7 +60,7 @@ launch independent runs in parallel processes and start early. Base parameters: 
 6. The baselines under the evaluation protocol, on the same evaluation seeds.
 7. Full series and the report.
 
-Details — in the memo on the environment, section on the order of the home work.
+The full manual-step walkthrough and the MDP card are on the [session 10 page](/en/students/mai/rl/seminars/10-park-mashin-ot-opisaniya-k-mdp/); the scene rules are in the technical specification.
 
 **The manual step condition.** Morning peak, 09:00; the stations hold (1, 1, 2, 0); a sick car from the
 Office station returns at the start of the step; a repositioning 3 → 4; no new sickness; three orders:
@@ -97,5 +97,4 @@ report, the log and three to five lines on what was fixed under which checklist 
 
 - [Technical specification (v1.4)](/about/files/course/rl/lab3/lab3-spec.md).
 - [Report template](/about/files/course/rl/lab3/REPORT.md).
-- [Memo: order of work and environment check](/about/files/course/rl/lab3/pamyatka-o-srede-i-tz.md).
 - [Session 10 page](/en/students/mai/rl/seminars/10-park-mashin-ot-opisaniya-k-mdp/).

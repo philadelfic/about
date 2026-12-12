@@ -39,8 +39,6 @@ assignment:
       href: "/files/course/rl/lab3/lab3-spec.md"
     - title: "Report template: sections, statement checklist, run log (MD, in Russian)"
       href: "/files/course/rl/lab3/REPORT.md"
-    - title: "Memo on the environment and the specification: homework order and self-check (MD, in Russian)"
-      href: "/files/course/rl/lab3/pamyatka-o-srede-i-tz.md"
 materials:
   - title: "Presentation of the session, group М80-203СВ-25 (08.12.2026) — PPTX, in Russian"
     href: "/files/course/rl/sem10/s10-park-mashin-ot-opisaniya-k-mdp-gr-m80-203-08.12.2026.pptx"

@@ -39,8 +39,6 @@ assignment:
       href: "/files/course/rl/lab3/lab3-spec.md"
     - title: "Шаблон отчёта: разделы, чек-лист постановки, лог прогонов (MD)"
       href: "/files/course/rl/lab3/REPORT.md"
-    - title: "Памятка о среде и ТЗ: порядок домашней работы и самопроверка (MD)"
-      href: "/files/course/rl/lab3/pamyatka-o-srede-i-tz.md"
 materials:
   - title: "Презентация занятия, группа М80-203СВ-25 (08.12.2026) — PPTX"
     href: "/files/course/rl/sem10/s10-park-mashin-ot-opisaniya-k-mdp-gr-m80-203-08.12.2026.pptx"
