@@ -925,15 +925,21 @@ article img {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
-  place-items: center;
+  /* Картинку центрируют её auto-поля (см. ниже). Grid с place-items: center
+     обрезал бы левый и верхний край схемы, которая больше окна: прокрутка
+     начинается от обрезанного края, и до него не домотать. */
+  display: flex;
   padding: 24px;
   background: color-mix(in srgb, #000 82%, transparent);
   cursor: zoom-out;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .lightbox img {
+  /* Маленькая картинка стоит по центру, а у большой схемы auto-поля
+     схлопываются в ноль — тогда работают обе полосы прокрутки. */
+  margin: auto;
   max-width: 95vw;
   max-height: 92vh;
   width: auto;
@@ -941,6 +947,21 @@ article img {
   background: #ffffff;
   border-radius: var(--radius-sm);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* На телефоне не сжимаем схему до ширины статьи — текст на ней мельче 10 px.
+   Открываем крупно, до 1400 px по ширине, и даём панораму внутри затемнения;
+   по высоте не ограничиваем. Маленькие картинки остаются своего размера:
+   вверх их не растягиваем. */
+@media (max-width: 760px) {
+  .lightbox {
+    padding: 12px;
+  }
+
+  .lightbox img {
+    max-width: 1400px;
+    max-height: none;
+  }
 }
 
 /* ---------- раздел «Проекты»: статьи-энциклопедические карточки ---------- */
