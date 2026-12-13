@@ -91,6 +91,6 @@ topic: 5
 
 **Файлы и материалы.**
 
-- [Техническое задание (v1.4)](/about/files/course/rl/lab3/lab3-spec.md).
+- [Техническое задание](/about/files/course/rl/lab3/lab3-spec.md).
 - [Шаблон отчёта](/about/files/course/rl/lab3/REPORT.md).
 - [Страница занятия 10](/students/mai/rl/seminars/10-park-mashin-ot-opisaniya-k-mdp/).

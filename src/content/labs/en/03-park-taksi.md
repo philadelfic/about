@@ -95,6 +95,6 @@ report, the log and three to five lines on what was fixed under which checklist 
 
 **Files and materials.**
 
-- [Technical specification (v1.4)](/about/files/course/rl/lab3/lab3-spec.md).
+- [Technical specification](/about/files/course/rl/lab3/lab3-spec.md).
 - [Report template](/about/files/course/rl/lab3/REPORT.md).
 - [Session 10 page](/en/students/mai/rl/seminars/10-park-mashin-ot-opisaniya-k-mdp/).
