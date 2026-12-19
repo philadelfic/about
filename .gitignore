@@ -8,3 +8,11 @@ dist/
 *.log
 .env
 .env.*
+
+# Базы и дампы — вне git, их зеркалит Syncthing (10 последних версий)
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql
+*.sql.gz
