@@ -159,6 +159,10 @@ export const courseChrome = {
     termsPageLead:
       'Одно понятие — одна страница: короткое определение, объяснение и где это было в курсе. Это не словарь, а разбор: зачем понятие нужно и с чем его обычно путают.',
     termsPageCount: (count: number) => `Понятий: ${count}.`,
+    termsSearchLabel: 'Поиск по понятиям',
+    termsSearchPlaceholder: 'Название или слово из описания',
+    termsSearchFound: 'Найдено: {found} из {total}.',
+    termsSearchEmpty: 'Ничего не найдено. Попробуйте другое слово.',
     termsPageNote: 'Если понятия не хватает — напишите в чат группы, добавим.',
     termConfusion: 'Частая путаница',
     termWhere: 'Где это в курсе',
@@ -288,6 +292,10 @@ export const courseChrome = {
     termsPageLead:
       'One concept — one page: a short definition, an explanation and where it appeared in the course. Not a glossary: why the concept is needed and what it is usually confused with.',
     termsPageCount: (count: number) => `Concepts: ${count}.`,
+    termsSearchLabel: 'Search concepts',
+    termsSearchPlaceholder: 'A title or a word from the description',
+    termsSearchFound: 'Found: {found} of {total}.',
+    termsSearchEmpty: 'Nothing found. Try another word.',
     termsPageNote: 'If a concept is missing — write to the group chat, we will add it.',
     termConfusion: 'Common confusion',
     termWhere: 'Where it is in the course',

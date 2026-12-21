@@ -9,6 +9,8 @@ where:
     href: "/en/students/mai/rl/topics/05-sarsa-i-q-obuchenie/"
   - title: "Topic 05. A split policy: Q-learning"
     href: "/en/students/mai/rl/topics/05-sarsa-i-q-obuchenie/"
+  - title: "Session 11. On-policy and off-policy"
+    href: "/en/students/mai/rl/seminars/11-pochemu-sarsa-i-q-obuchenie-vybirayut-raznoe/"
 ---
 
 ## What it is
@@ -43,8 +45,10 @@ table stays more compact.
 ## Why split them
 
 Off-policy lets you learn the optimal policy while acting with an exploratory one: our exploration
-does not spoil the target, it does not land in it. On-policy is more honest — but more cautious:
-it pays for its own noise.
+does not spoil the target, it does not land in it. On-policy is more honest — but it pays for its own
+noise itself: in an environment where a random move costs dearly, this may make it more cautious.
+Caution here is a testable hypothesis, not a property of the method (see
+[Caution of SARSA](/about/en/students/mai/rl/terms/127-ostorozhnost-sarsa/)).
 
 ## Example
 

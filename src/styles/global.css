@@ -1311,6 +1311,14 @@ body.theme-t1 .course {
   }
 }
 
+/* Статья в разделе курса занимает всю колонку: текст внутри держит меру --measure
+   (995px), а таблицы, схемы и панели — ширину колонки. Общее правило меры для
+   article (640px + поля) — для публичной части портала; в курсе оно сжимало
+   статью до 720px и оставляло пустое место перед «Содержанием». */
+body.theme-t1 .course article {
+  max-width: none;
+}
+
 /* карточки: белые, светлая граница, мягкая тень */
 body.theme-t1 .card,
 body.theme-t1 .topic-list a {
@@ -2424,6 +2432,50 @@ article .results-table {
   margin: 4px 0 0;
   font-size: 14px;
   color: var(--muted);
+}
+
+/* Поиск по списку понятий */
+.terms-search {
+  margin: 16px 0 0;
+  max-width: 460px;
+}
+
+.terms-search-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.terms-search-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--fg);
+  font-size: 16px;
+}
+
+.terms-search-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.terms-search-status {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.terms-search-status:empty {
+  display: none;
+}
+
+/* Поиск прячет карточки и группы: атрибут hidden должен побеждать display у карточки. */
+.term-card[hidden],
+.terms-group[hidden] {
+  display: none;
 }
 
 .terms-group {

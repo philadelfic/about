@@ -9,6 +9,8 @@ where:
     href: "/en/students/mai/rl/topics/05-sarsa-i-q-obuchenie/"
   - title: "Session 7. The Q table and the TD update"
     href: "/en/students/mai/rl/seminars/07-saper-4x4/"
+  - title: "Session 11. One transition — two targets"
+    href: "/en/students/mai/rl/seminars/11-pochemu-sarsa-i-q-obuchenie-vybirayut-raznoe/"
 ---
 
 ## What it is
@@ -62,4 +64,4 @@ terminal transition has no maximum over actions in the target — there is nothi
 and the target of such a step is computed separately: in our maze it is −1 + 0.9 · 10 = 8.00, and
 in the variant where the reward for the outcome comes at the very end of the game (Minesweeper and
 chess with a neural net), the target of such a step is simply the reward r (see
-[[link|Terminal state]]). Otherwise we evaluate a position that no longer exists.
+[Terminal state](/about/en/students/mai/rl/terms/22-terminalnoe-sostoyanie/)). Otherwise we evaluate a position that no longer exists.
