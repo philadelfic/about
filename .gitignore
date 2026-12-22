@@ -14,5 +14,9 @@ dist/
 *.sqlite
 *.sqlite3
 *.dump
-*.sql
-*.sql.gz
+
+# один репозиторий на продукт: рабочие папки и артефакты — вне git
+/artifacts/
+/worktrees/
+/tmp/
+/.zcode/

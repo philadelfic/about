@@ -1,0 +1,446 @@
+/* ============================================================
+   Олег Орловский — альтернативная версия портала
+   Визуальный принцип: «взрослый, элегантный, фундаментальный».
+   Книжная антиква вместо стартаперского гротеска, бумажный фон,
+   один сдержанный акцент, линейки вместо теней и пилюль.
+   ============================================================ */
+
+:root {
+  /* светлая тема: бумага и чернила */
+  --bg: #faf9f5;
+  --bg-soft: #f2f0ea;
+  --card: #ffffff;
+  --fg: #1f2023;
+  --muted: #5f6167;
+  --faint: #8b8c92;
+  --line: #e2e0d8;
+  --line-strong: #cfccc2;
+  --accent: #7d2e35;            /* глубокий бордо: один акцент на весь сайт */
+  --accent-soft: rgba(125, 46, 53, 0.08);
+  --on-accent: #ffffff;
+
+  /* типографика */
+  --serif: "Spectral", "PT Serif", Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  /* компоновка */
+  --wrap: 1160px;
+  --measure: 640px;             /* мера набора: текст читается как в книге */
+  --pad: clamp(20px, 4vw, 40px);
+}
+
+/* тёмная тема: чернила на тёмной бумаге, не чистый чёрный */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161719;
+    --bg-soft: #1d1e21;
+    --card: #1d1e21;
+    --fg: #e9e8e2;
+    --muted: #a6a7ad;
+    --faint: #7d7e85;
+    --line: #2c2d32;
+    --line-strong: #3a3b41;
+    --accent: #d38f94;
+    --accent-soft: rgba(211, 143, 148, 0.12);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #161719;
+  --bg-soft: #1d1e21;
+  --card: #1d1e21;
+  --fg: #e9e8e2;
+  --muted: #a6a7ad;
+  --faint: #7d7e85;
+  --line: #2c2d32;
+  --line-strong: #3a3b41;
+  --accent: #d38f94;
+  --accent-soft: rgba(211, 143, 148, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.75 var(--serif);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- ссылки ---------- */
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+/* в тексте — как в книге: цвет и подчёркивание */
+article a, .prose a, .lead a { text-decoration: underline; text-decoration-thickness: 1px; }
+a:hover { text-decoration: underline; }
+
+/* ---------- контейнеры ---------- */
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+/* основной текст — узкой книжной колонкой, служебное — шире */
+.measure, main .prose, article, .hero, .index-list, .project { max-width: calc(var(--measure) + 2 * var(--pad)); }
+footer .wrap, header .wrap { max-width: var(--wrap); }
+
+/* ---------- шапка ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  min-height: 72px;
+  padding-top: 18px;
+  padding-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+/* словесный логотип: имя, без значков и градиентов */
+.brand {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.brand:hover { text-decoration: none; color: var(--accent); }
+
+.site-nav {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.site-nav a:hover { color: var(--fg); text-decoration: none; }
+
+.site-nav a[aria-current="page"] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+.header-tools { margin-left: auto; display: flex; align-items: baseline; gap: 14px; }
+
+/* переключатель темы — текстовая кнопка, как сноска */
+.tool-btn {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--faint);
+  background: none;
+  border: none;
+  border-bottom: 1px dotted var(--faint);
+  padding: 0 0 1px;
+  cursor: pointer;
+}
+
+.tool-btn:hover { color: var(--fg); border-bottom-color: var(--fg); }
+
+/* ---------- живой фон: граф — тихая нейросеть за текстом ---------- */
+
+.bg-graph {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* контент поверх фона; шапка и подвал непрозрачные — граф виден
+   только в главном поле страницы */
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- типографика ---------- */
+
+main { padding: clamp(44px, 8vh, 84px) 0 96px; }
+
+/* надзаголовок: роль, раздел — мелкий капс */
+.overline {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 0 0 14px;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(36px, 5.6vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0 0 22px;
+  text-wrap: balance;
+}
+
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 56px 0 14px;
+}
+
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 19.5px;
+  margin: 34px 0 10px;
+}
+
+p { margin: 0 0 16px; }
+
+.lead {
+  font-size: 19.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 36em;
+  margin: 0 0 12px;
+}
+
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+
+strong { font-weight: 600; }
+
+/* выноска над линией раздела */
+.rule-label {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 64px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+
+/* ---------- главная: оглавление вместо карточек ---------- */
+
+.hero { padding-bottom: 8px; }
+
+.index-list { list-style: none; margin: 8px 0 0; padding: 0; }
+
+.index-list li { border-bottom: 1px solid var(--line); }
+
+.index-list li:first-child { border-top: 1px solid var(--line); }
+
+/* строка оглавления: номер · заголовок → описание */
+.index-list a {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: baseline;
+  gap: 8px 20px;
+  padding: 20px 4px 20px 0;
+  color: inherit;
+}
+
+.index-list a:hover { text-decoration: none; }
+.index-list a:hover .index-title { color: var(--accent); }
+
+.index-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.index-title {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color 0.15s ease;
+}
+
+.index-text {
+  grid-column: 2;
+  font-size: 15.5px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+.index-arrow {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--faint);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.index-list a:hover .index-arrow { transform: translateX(5px); color: var(--accent); }
+
+@media (max-width: 560px) {
+  .index-list a { grid-template-columns: 40px 1fr; }
+  .index-arrow { display: none; }
+}
+
+/* ---------- списки-линейки ---------- */
+
+.links { list-style: none; padding: 0; margin: 6px 0 0; }
+
+.links li {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+}
+
+.links li:first-child { border-top: 1px solid var(--line); }
+
+.links .link-note { color: var(--muted); font-size: 16px; }
+
+/* ---------- страница продукта / проекта ---------- */
+
+.project { border-top: 1px solid var(--line-strong); padding: 30px 0 10px; }
+.project:first-of-type { border-top: 0; padding-top: 0; }
+
+.project h2 { margin: 0 0 8px; font-size: 30px; }
+.project h2 a { color: inherit; }
+.project h2 a:hover { color: var(--accent); text-decoration: none; }
+
+.project-idea { font-size: 19px; color: var(--muted); max-width: 36em; }
+
+/* определения — как в энциклопедии: термин мелким капсом, пояснение текстом */
+.project-details { margin: 26px 0 0; }
+.project-details dt {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-top: 20px;
+}
+.project-details dt:first-child { margin-top: 0; }
+.project-details dd { margin: 6px 0 0; max-width: 40em; }
+
+.status {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  padding: 2px 9px;
+  margin-right: 8px;
+}
+
+.version { font-family: var(--mono); font-size: 13.5px; color: var(--muted); }
+
+.project-actions { margin: 24px 0 8px; font-family: var(--sans); font-size: 15px; }
+.project-actions a + a { margin-left: 18px; }
+.project-actions a.muted { color: var(--faint); }
+
+/* маркированные списки внутри продукта — с тире, как в типографике */
+article ul { list-style: none; padding-left: 0; margin: 12px 0 20px; }
+article ul li { padding-left: 22px; position: relative; margin-bottom: 9px; }
+article ul li::before { content: "—"; position: absolute; left: 0; color: var(--faint); }
+
+article ol { padding-left: 24px; margin: 12px 0 20px; }
+article ol li { margin-bottom: 9px; }
+
+/* цитата-пояснение */
+article blockquote {
+  margin: 22px 0;
+  padding: 4px 0 4px 20px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-style: italic;
+}
+article blockquote p { margin: 0; }
+
+/* ---------- подвал: структурный, как титульный лист ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--line-strong);
+  padding: 44px 0 56px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 32px;
+}
+
+@media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; } }
+
+.footer-name {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.footer-desc { font-size: 15px; color: var(--muted); max-width: 30em; margin: 0; line-height: 1.6; }
+
+.footer-col h2 {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 0 0 12px;
+}
+
+.footer-col ul { list-style: none; margin: 0; padding: 0; }
+.footer-col li { margin-bottom: 8px; font-family: var(--sans); font-size: 15px; }
+.footer-col a { color: var(--muted); }
+.footer-col a:hover { color: var(--accent); }
+
+.footer-bottom {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+}
+
+/* уважение к prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .index-arrow { transition: none; }
+}

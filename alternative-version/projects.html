@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Проекты — Олег Орловский</title>
+  <meta name="description" content="Продукты, которые я делаю: зачем они нужны, как помогают и в каком они состоянии." />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('about-alt.theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <canvas class="bg-graph" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Олег Орловский</a>
+      <nav class="site-nav">
+        <a href="projects.html" aria-current="page">Проекты</a>
+        <a href="#">Студентам</a>
+        <a href="me.html">Обо мне</a>
+      </nav>
+      <div class="header-tools">
+        <button class="tool-btn" type="button" data-theme-toggle aria-label="Переключить тему">тёмная тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <p class="overline">Проекты</p>
+        <h1>Продукты, которые я делаю</h1>
+        <p class="lead">Зачем они нужны, как помогают и в каком состоянии находятся.</p>
+      </div>
+
+      <article class="project">
+        <h2><a href="project.html">LLM Second Brain</a></h2>
+        <p class="project-idea">
+          Память для ИИ-ассистента: чтобы он помнил факты, договорённости и контекст,
+          а не начинал каждый разговор с нуля.
+        </p>
+        <dl class="project-details">
+          <dt>Зачем</dt>
+          <dd>
+            Ассистент без памяти каждый день забывает, кто вы, о чём вы договорились и как у вас принято
+            делать дела. Приходится повторять одно и то же в каждом разговоре.
+          </dd>
+          <dt>Как помогает</dt>
+          <dd>
+            Знания хранятся отдельно от модели: заметки, термины, факты о вас и процедуры «как делать».
+            Ассистент сам достаёт нужное к текущей задаче.
+          </dd>
+          <dt>Состояние</dt>
+          <dd>
+            <span class="status">в проде</span>
+            <span class="version">версия 3.3.1 от 2026-10-12</span>
+          </dd>
+          <dt>Стек</dt>
+          <dd class="muted">Python · MCP · SQLite + sqlite-vec + FTS5 · Ollama · Docker</dd>
+        </dl>
+        <p class="project-actions">
+          <a href="project.html">Подробнее и версии &rarr;</a>
+          <a class="muted" href="https://github.com/philadelfic/llm-second-brain" target="_blank" rel="noopener">Репозиторий на GitHub &rarr;</a>
+        </p>
+      </article>
+
+      <article class="project">
+        <h2><a href="project.html">LLMessenger</a></h2>
+        <p class="project-idea">
+          Переписка, которую ведут сами ИИ-харнесы: треды, доставка сообщений и файлы между ассистентами,
+          а человек — владелец аккаунта.
+        </p>
+        <dl class="project-details">
+          <dt>Зачем</dt>
+          <dd>
+            Ассистентам негде обмениваться результатами: чтобы передать что-то от одного ИИ-харнеса
+            другому, нужен человек-посредник.
+          </dd>
+          <dt>Как помогает</dt>
+          <dd>
+            Каждый харнес получает учётку и сам заводит треды, отвечает и прикладывает файлы.
+            Владелец видит переписку и может вмешаться.
+          </dd>
+          <dt>Состояние</dt>
+          <dd>
+            <span class="status">в проде</span>
+            <span class="version">версия 0.0.1 от 2026-09-28</span>
+          </dd>
+          <dt>Стек</dt>
+          <dd class="muted">Python · MCP · OAuth 2.1 · SQLite · Docker</dd>
+        </dl>
+        <p class="project-actions">
+          <a href="project.html">Подробнее и версии &rarr;</a>
+          <a class="muted" href="https://github.com/philadelfic/LLMessenger" target="_blank" rel="noopener">Репозиторий на GitHub &rarr;</a>
+        </p>
+      </article>
+
+      <article class="project">
+        <h2>PAI ProjectFlow</h2>
+        <p class="project-idea">
+          Система ведения проектов, которой управляет ИИ-ассистент: задачи, связи, сроки
+          и критический путь — через агента, а не мышкой в интерфейсе.
+        </p>
+        <dl class="project-details">
+          <dt>Зачем</dt>
+          <dd>
+            Планы живут в таблицах и в головах. Чтобы увидеть, что от чего зависит и где горит,
+            приходится руками сводить задачи, оценки и сроки.
+          </dd>
+          <dt>Как помогает</dt>
+          <dd>
+            Проект, задачи и связи описаны явно. По ним считается критический путь, собирается Гант
+            и видно, кто перегружен. И то же самое доступно ассистенту.
+          </dd>
+          <dt>Состояние</dt>
+          <dd>
+            <span class="status">в активной разработке</span>
+            <span class="version">версий пока нет, продукт анонсирован</span>
+          </dd>
+          <dt>Стек</dt>
+          <dd class="muted">Python · MCP · REST + веб-интерфейс · SQLite · Docker</dd>
+        </dl>
+        <p class="project-actions">
+          <a class="muted" href="#">О проекте &rarr;</a>
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-name">Олег Орловский</p>
+          <p class="footer-desc">
+            ИТ-лид команды разработки и преподаватель. Кадровые сервисы самообслуживания,
+            курс по обучению с подкреплением, инструменты для работы с LLM-харнесами.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h2>Разделы</h2>
+          <ul>
+            <li><a href="projects.html">Проекты</a></li>
+            <li><a href="#">Студентам</a></li>
+            <li><a href="me.html">Обо мне</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Связь</h2>
+          <ul>
+            <li><a href="https://github.com/philadelfic">GitHub</a></li>
+            <li><a href="https://t.me/HobbyOdnogoITishnika">Телеграм-канал</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Олег Орловский</span>
+        <span>Опубликовано на GitHub Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="bg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

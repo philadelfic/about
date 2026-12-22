@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Second Brain — Олег Орловский</title>
+  <meta name="description" content="Память для ИИ-ассистента: чтобы он помнил факты, договорённости и контекст, а не начинал каждый разговор с нуля." />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('about-alt.theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <canvas class="bg-graph" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Олег Орловский</a>
+      <nav class="site-nav">
+        <a href="projects.html" aria-current="page">Проекты</a>
+        <a href="#">Студентам</a>
+        <a href="me.html">Обо мне</a>
+      </nav>
+      <div class="header-tools">
+        <button class="tool-btn" type="button" data-theme-toggle aria-label="Переключить тему">тёмная тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <article>
+        <p class="overline"><a href="projects.html" style="color:inherit">Проекты</a> / LLM Second Brain</p>
+        <h1>LLM Second Brain</h1>
+        <p class="lead">
+          Память для ИИ-ассистента: чтобы он помнил факты, договорённости и контекст,
+          а не начинал каждый разговор с нуля.
+        </p>
+
+        <dl class="project-details">
+          <dt>Состояние</dt>
+          <dd>
+            <span class="status">в проде</span>
+            <span class="version">версия 3.3.1 от 2026-10-12</span>
+          </dd>
+          <dt>Стек</dt>
+          <dd class="muted">Python · MCP (Open WebUI, Claude Desktop и другие MCP-клиенты) · SQLite + sqlite-vec + FTS5 · Ollama · Docker</dd>
+        </dl>
+
+        <h2>Зачем</h2>
+        <p>
+          Ассистент без памяти каждый день забывает, кто вы, о чём вы договорились и как у вас принято
+          делать дела. Приходится повторять одно и то же в каждом разговоре и заново объяснять контекст.
+        </p>
+
+        <h2>Как помогает</h2>
+        <p>
+          Знания хранятся отдельно от модели: заметки, термины, факты о вас и процедуры «как делать».
+          Ассистент сам достаёт нужное к текущей задаче, а решения и договорённости остаются
+          между разговорами, а не исчезают вместе с чатом.
+        </p>
+
+        <h2>Модели и слоты</h2>
+        <ul>
+          <li>Система не привязана к одной модели: провайдер и модель задаются отдельно для каждого слота — эмбеддинги, суммаризация, судья, решения.</li>
+          <li>Тип модели у слота указывается явно: генеративная, эмбеддинг-модель или решающая — та, что отдаёт вместо текста вероятности.</li>
+          <li>Если модель не умеет нужный режим, слот сам уходит на генеративный путь и работу не теряет.</li>
+          <li>На практике рядом живут разные модели: эмбеддинги — на своём сервере через Ollama, генерация и решения — через любой OpenAI-совместимый API.</li>
+        </ul>
+
+        <p class="rule-label">Материалы</p>
+        <ul class="links">
+          <li>
+            <a href="https://github.com/philadelfic/llm-second-brain" target="_blank" rel="noopener">Репозиторий</a>
+            <span class="link-note">— исходный код и документация</span>
+          </li>
+          <li>
+            <a href="https://github.com/philadelfic/llm-second-brain/releases" target="_blank" rel="noopener">Релизы на GitHub</a>
+            <span class="link-note">— все версии с описанием изменений</span>
+          </li>
+          <li>
+            <a href="https://t.me/HobbyOdnogoITishnika" target="_blank" rel="noopener">Пост о релизе 3.2.0 в канале</a>
+            <span class="link-note">— как устроено, на пальцах</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-name">Олег Орловский</p>
+          <p class="footer-desc">
+            ИТ-лид команды разработки и преподаватель. Кадровые сервисы самообслуживания,
+            курс по обучению с подкреплением, инструменты для работы с LLM-харнесами.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h2>Разделы</h2>
+          <ul>
+            <li><a href="projects.html">Проекты</a></li>
+            <li><a href="#">Студентам</a></li>
+            <li><a href="me.html">Обо мне</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Связь</h2>
+          <ul>
+            <li><a href="https://github.com/philadelfic">GitHub</a></li>
+            <li><a href="https://t.me/HobbyOdnogoITishnika">Телеграм-канал</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Олег Орловский</span>
+        <span>Опубликовано на GitHub Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="bg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

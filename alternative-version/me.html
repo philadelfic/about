@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Обо мне — Олег Орловский</title>
+  <meta name="description" content="ИТ-лидер команды разработки, читаю курс по обучению с подкреплением и делаю свои инструменты для работы с LLM." />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('about-alt.theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <canvas class="bg-graph" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Олег Орловский</a>
+      <nav class="site-nav">
+        <a href="projects.html">Проекты</a>
+        <a href="#">Студентам</a>
+        <a href="me.html" aria-current="page">Обо мне</a>
+      </nav>
+      <div class="header-tools">
+        <button class="tool-btn" type="button" data-theme-toggle aria-label="Переключить тему">тёмная тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <article>
+        <div class="hero">
+          <p class="overline">Обо мне</p>
+          <h1>Инженер, который учит</h1>
+          <p class="lead">
+            ИТ-лидер команды разработки, читаю курс по обучению с подкреплением
+            и делаю свои инструменты для работы с LLM.
+          </p>
+        </div>
+
+        <h2>Чем занимаюсь</h2>
+        <p>
+          <strong>Работа.</strong> ИТ-лидер команды разработки: разрабатываю с командой кадровые сервисы
+          самообслуживания. Тружусь в ИнноТехе (Холдинг Т1).
+        </p>
+        <p>
+          <strong>Преподавание.</strong> Читаю курс «Обучение с подкреплением» в магистратуре МАИ.
+          Материалы курса — в разделе <a href="#">«Студентам»</a>.
+        </p>
+
+        <h2>Вне работы</h2>
+        <p>
+          <strong>Свои проекты.</strong> «LLM Second brain» — память для ИИ-ассистентов; «LLMesenger» —
+          переписка между ИИ-харнесами. Пишу в <a href="https://t.me/HobbyOdnogoITishnika">личном блоге</a>.
+        </p>
+        <p>
+          <strong>Хобби.</strong> Столярка, техника, 3D-печать и заметки о том, что показалось интересным.
+        </p>
+
+        <p class="rule-label">Где меня найти</p>
+        <ul class="links">
+          <li>
+            <a href="https://github.com/philadelfic">GitHub</a>
+            <span class="link-note">— код и релизы проектов</span>
+          </li>
+          <li>
+            <a href="https://t.me/HobbyOdnogoITishnika">Телеграм-канал «Хобби одного айтишника»</a>
+            <span class="link-note">— личный блог</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-name">Олег Орловский</p>
+          <p class="footer-desc">
+            ИТ-лид команды разработки и преподаватель. Кадровые сервисы самообслуживания,
+            курс по обучению с подкреплением, инструменты для работы с LLM-харнесами.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h2>Разделы</h2>
+          <ul>
+            <li><a href="projects.html">Проекты</a></li>
+            <li><a href="#">Студентам</a></li>
+            <li><a href="me.html">Обо мне</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Связь</h2>
+          <ul>
+            <li><a href="https://github.com/philadelfic">GitHub</a></li>
+            <li><a href="https://t.me/HobbyOdnogoITishnika">Телеграм-канал</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Олег Орловский</span>
+        <span>Опубликовано на GitHub Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="bg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
