@@ -21,7 +21,7 @@ about/
 
 ## Прод
 
-На appsrv — `~/docker/about-preview/docker-compose.yml`: контейнер `about-preview`, образ `about-preview-about-preview:pinned-20261222`, nginx (Alpine), сайт в `/usr/share/nginx/html/about`, порт `3040`; caddy `prev.phil` → `127.0.0.1:3040`. В образе на 22.12.2026 — пересобранный `dist/` из рабочей копии dev (совпадает файл в файл, 607 файлов); коммиту не соответствует.
+На appsrv — `~/docker/about-preview/docker-compose.yml`: контейнер `about-preview`, образ `about-preview-about-preview:pinned-20261222`, nginx (Alpine), сайт в `/usr/share/nginx/html/about`, порт `3040`; caddy `prev.phil` → `127.0.0.1:3040`. В образе на 22.12.2026 — сборка, байт в байт совпадающая со свежей сборкой `npm ci && npm run build` из исходников коммита `4c8614f` (метка `prod-20261222`, 607 файлов, 0 отличий) и с пересобранным `dist/` рабочей копии dev; отслеживаемый в git `dist/` коммита `4c8614f` устарел.
 
 ## Сборка и проверка
 
