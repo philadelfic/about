@@ -172,28 +172,17 @@ const cellText = (row: { points: Record<string, number>; extras?: Record<string,
 };
 const points = (row: { points: Record<string, number> }) => row.points;
 
-// «Автомат» — итог работы в семестре по трём критериям (решение преподавателя 25.12.2026):
-// сданы все три лабораторные (балл > 0) и не меньше трёх домашних работ из пяти,
-// а сумма баллов за лабораторные, домашние работы и занятия — не ниже 340.
-// Бонус MDP в эту сумму не входит (на портале он остаётся в «Итого»).
-// По срезу 25.12.2026 с учётом найденных архивов лаб 1 Мусаеляна Я. и Гуреевой А. таких студентов 17,
-// и тот же набор даёт порог 340 по колонке «Итого».
+// «Автомат» — по решению преподавателя 25.12.2026: сданы все три лабораторные работы
+// (балл > 0 у каждой) и «Итого» на портале (работы + бонус MDP + занятия) не ниже 340.
+// На срезе 25.12.2026 правило даёт ровно 21 студента — совпадает со списком, утверждённым
+// преподавателем (17 по прежнему правилу + 4 студента, добавленные решением преподавателя).
 const AUTO_THRESHOLD = 340;
-const AUTO_MIN_HW = 3;
 const AUTO_LAB_KEYS = ['lab1', 'lab', 'lab3'];
-const AUTO_HW_KEYS = ['l2', 'l3', 'l4', 's2', 's3'];
-const autoSum = (row: { points: Record<string, number>; lessons: number }) =>
-  AUTO_LAB_KEYS.reduce((sum, key) => sum + (row.points[key] ?? 0), 0) +
-  AUTO_HW_KEYS.reduce((sum, key) => sum + (row.points[key] ?? 0), 0) +
-  (row.lessons ?? 0);
-const isAuto = (row: { points: Record<string, number>; lessons: number }) => {
-  const labsOk = AUTO_LAB_KEYS.every((key) => (row.points[key] ?? 0) > 0);
-  const hwCount = AUTO_HW_KEYS.filter((key) => (row.points[key] ?? 0) > 0).length;
-  return labsOk && hwCount >= AUTO_MIN_HW && autoSum(row) >= AUTO_THRESHOLD;
-};
+const isAuto = (row: { points: Record<string, number>; total: number }) =>
+  AUTO_LAB_KEYS.every((key) => (row.points[key] ?? 0) > 0) && row.total >= AUTO_THRESHOLD;
 const autoHint = langEn
-  ? 'Automatic pass for semester work: all three labs passed, at least three of five homework assignments submitted, and points for labs, homework and seminar work totalling at least 340 (MDP bonus not included)'
-  : 'Автомат по итогам работы в семестре: сданы все три лабораторные работы, сдано не меньше трёх домашних работ из пяти и сумма баллов за лабораторные работы, домашние работы и занятия не ниже 340 (бонус MDP не входит)';
+  ? 'Automatic pass for semester work: all three lab assignments passed (non-zero points each) and Total (works, MDP bonus and seminar activity points) of at least 340'
+  : 'Автомат по итогам работы в семестре: сданы все три лабораторные работы (ненулевой балл у каждой) и «Итого» (работы, бонус MDP и баллы за занятия) не ниже 340';
 
 const studentWord = (count: number) => {
   const forms = lang === 'en' ? ['student', 'students', 'students'] : ['студент', 'студента', 'студентов'];
