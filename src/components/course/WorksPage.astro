@@ -498,8 +498,8 @@ const cardData = {
       <p class="works-card__note" data-card-note hidden></p>
 
       <div class="works-card__repeat" data-card-repeat-block>
-        <h3>{langEn ? 'What to review' : 'Что повторить'}</h3>
-        <p data-card-repeat></p>
+        <h3>{langEn ? 'Score explanation' : 'Пояснение к баллу'}</h3>
+        <div data-card-repeat></div>
         {/* Текст рекомендации в данных русский: на английской странице честно предупреждаем. */}
         <p class="works-card__repeat-note" data-card-repeat-note hidden></p>
       </div>
@@ -606,13 +606,31 @@ const cardData = {
         : isCheck
           ? detail.note || ''
           : '';
-      blocksTable.hidden = isLessons || isCheck;
+      blocksTable.hidden = isLessons || isCheck || !detail.blocks || detail.blocks.length === 0;
       noteNode.hidden = note === '';
       noteNode.textContent = note;
       blocksNode.replaceChildren(...(isLessons || isCheck ? [] : detail.blocks.map(blockRow)));
       // «Что повторить» есть только у работ; у занятий и проверок текст пустой — блок прячем.
       repeatBlockNode.hidden = detail.repeat === '';
-      repeatNode.textContent = detail.repeat;
+      // Первая строка — итог, остальные — пункты: по одной ошибке на строку.
+      const repeatLines = detail.repeat.split('
+').map((line) => line.trim()).filter(Boolean);
+      const repeatNodes = [];
+      if (repeatLines.length > 0) {
+        const first = document.createElement('p');
+        first.textContent = repeatLines[0];
+        repeatNodes.push(first);
+      }
+      if (repeatLines.length > 1) {
+        const list = document.createElement('ul');
+        for (const line of repeatLines.slice(1)) {
+          const item = document.createElement('li');
+          item.textContent = line;
+          list.append(item);
+        }
+        repeatNodes.push(list);
+      }
+      repeatNode.replaceChildren(...repeatNodes);
       // Сноска «комментарий по-русски» — только если текст есть и страница английская.
       repeatNoteNode.hidden = repeatBlockNode.hidden || !data.repeatNote;
       repeatNoteNode.textContent = repeatNoteNode.hidden ? '' : data.repeatNote;
@@ -893,6 +911,15 @@ const cardData = {
     font-weight: 600;
     letter-spacing: 0.03em;
     text-transform: uppercase;
+  }
+
+  .works-card__repeat ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  .works-card__repeat li {
+    margin: 3px 0;
   }
 
   .works-card__repeat p {
