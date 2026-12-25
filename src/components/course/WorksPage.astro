@@ -165,8 +165,8 @@ const flagLabel = (flag: string) => (langEn && flag === 'списывание' ?
 // 0 баллов — это «не сделано»: в таблице ставим тире, чтобы глаз читал пустоту, а не цифру.
 const cell = (value: number) => (value > 0 ? String(value) : '—');
 // Бонус сверх максимума работы (например, «100 + 50»): лежит в row.extras по ключу работы.
-const extraOf = (row: { extras?: Record<string, number> }, key: string) => row.extras?.[key] ?? 0;
-const cellText = (row: { points: Record<string, number>; extras?: Record<string, number> }, key: string) => {
+const extraOf = (row: { extras?: Record<string, number | undefined> }, key: string) => row.extras?.[key] ?? 0;
+const cellText = (row: { points: Record<string, number>; extras?: Record<string, number | undefined> }, key: string) => {
   const extra = extraOf(row, key);
   return extra ? `${row.points[key]} + ${extra}` : cell(row.points[key]);
 };
