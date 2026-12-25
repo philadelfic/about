@@ -172,6 +172,28 @@ const cellText = (row: { points: Record<string, number>; extras?: Record<string,
 };
 const points = (row: { points: Record<string, number> }) => row.points;
 
+// «Автомат» — итог работы в семестре по трём критериям (решение преподавателя 25.12.2026):
+// сданы все три лабораторные (балл > 0) и не меньше трёх домашних работ из пяти,
+// а сумма баллов за лабораторные, домашние работы и занятия — не ниже 340.
+// Бонус MDP в эту сумму не входит (на портале он остаётся в «Итого»).
+// По срезу 25.12.2026 таких студентов 15, и тот же набор даёт порог 340 по колонке «Итого».
+const AUTO_THRESHOLD = 340;
+const AUTO_MIN_HW = 3;
+const AUTO_LAB_KEYS = ['lab1', 'lab', 'lab3'];
+const AUTO_HW_KEYS = ['l2', 'l3', 'l4', 's2', 's3'];
+const autoSum = (row: { points: Record<string, number>; lessons: number }) =>
+  AUTO_LAB_KEYS.reduce((sum, key) => sum + (row.points[key] ?? 0), 0) +
+  AUTO_HW_KEYS.reduce((sum, key) => sum + (row.points[key] ?? 0), 0) +
+  (row.lessons ?? 0);
+const isAuto = (row: { points: Record<string, number>; lessons: number }) => {
+  const labsOk = AUTO_LAB_KEYS.every((key) => (row.points[key] ?? 0) > 0);
+  const hwCount = AUTO_HW_KEYS.filter((key) => (row.points[key] ?? 0) > 0).length;
+  return labsOk && hwCount >= AUTO_MIN_HW && autoSum(row) >= AUTO_THRESHOLD;
+};
+const autoHint = langEn
+  ? 'Automatic pass for semester work: all three labs passed, at least three of five homework assignments submitted, and points for labs, homework and seminar work totalling at least 340 (MDP bonus not included)'
+  : 'Автомат по итогам работы в семестре: сданы все три лабораторные работы, сдано не меньше трёх домашних работ из пяти и сумма баллов за лабораторные работы, домашние работы и занятия не ниже 340 (бонус MDP не входит)';
+
 const studentWord = (count: number) => {
   const forms = lang === 'en' ? ['student', 'students', 'students'] : ['студент', 'студента', 'студентов'];
   const mod100 = count % 100;
@@ -273,6 +295,7 @@ const submittedWorks = sortedRows.reduce(
     sum + works.filter((work) => points(row)[work.key] > 0).length + (row.bonus > 0 ? 1 : 0),
   0,
 );
+const autoCount = sortedRows.filter(({ row }) => isAuto(row)).length;
 
 // Ссылки в карточке лежат относительными путями курса: база портала и язык — здесь.
 const cardData = {
@@ -317,6 +340,11 @@ const cardData = {
             ? `${studentWord(sortedRows.length)}, ${submittedWorks} works submitted · checked ${humanDate(data.updated)}`
             : `${studentWord(sortedRows.length)}, из них ${submittedWorks} работ сдано · проверено ${humanDate(data.updated)}`}
         </p>
+        <p class="works-count works-auto-count">
+          {langEn
+            ? `Automatic pass for semester work: ${studentWord(autoCount)}`
+            : `Автомат по итогам работы в семестре: ${studentWord(autoCount)}`}
+        </p>
 
         <div class="works-scroll">
           <table class="results-table works-table">
@@ -337,6 +365,7 @@ const cardData = {
                   </th>
                 ))}
                 <th title={sumTitle(maxTotal)}>{langEn ? 'Total' : 'Итого'}</th>
+                <th class="works-auto" title={autoHint}>{langEn ? 'Automatic pass' : 'Автомат'}</th>
                 <th
                   class="works-lessons"
                   title={langEn
@@ -414,6 +443,16 @@ const cardData = {
                   <td class="works-total" title={sumTitle(row.max)}>
                     {cell(row.total)}
                   </td>
+                  <td
+                    class:list={['works-auto', { 'works-zero': !isAuto(row) }]}
+                    title={autoHint}
+                  >
+                    {isAuto(row) ? (
+                      <span class="status status--pass">{langEn ? 'yes' : 'да'}</span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td class="works-lessons" title={`${LESSONS.title} · ${whatFor}`}>
                     <button
                       type="button"
@@ -451,6 +490,7 @@ const cardData = {
     )}
 
     <div class="works-notes">
+      <p>{autoHint}.</p>
       {langEn ? (
         <>
           <p>
@@ -741,6 +781,17 @@ const cardData = {
   }
 
   .works-table .works-total {
+    font-weight: 600;
+  }
+
+  /* Колонка «Автомат»: отделена линией от «Итого»; вне списка тире приглушено. */
+  .works-table .works-auto {
+    border-left: 1px solid var(--line);
+  }
+
+  .works-auto-count {
+    margin-top: 4px;
+    color: var(--fg);
     font-weight: 600;
   }
 
