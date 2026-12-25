@@ -2,9 +2,9 @@
 /**
  * Страница «Работы семестра»: итоги проверки домашних заданий и лабораторных.
  *
- * Данные — src/data/works-20261122.json (сборка: work/students-order-20261122/build_works_json.py,
- * разбивка баллов по блокам — build_details.py там же), публично только «Фамилия И.».
- * MDP «крестики-нолики» — бонус, в итог 200 баллов не входит.
+ * Данные — src/data/works-20261225.json (сборка: students-work/_разбор/20261225/tools/assemble.py,
+ * разбивка баллов по блокам — из отчётов проверяющих агентов), публично только «Фамилия И.».
+ * MDP «крестики-нолики» — бонус, в итог 400 баллов не входит.
  *
  * Проверки на занятиях (коллекция results) — такие же колонки таблицы: «З1», «З2», …, перед
  * «Итого»; в ячейке «✓» / «✗», по клику — карточка проверки со ссылками «что подтянуть».
@@ -17,7 +17,7 @@ import CourseNav from '../CourseNav.astro';
 import { withBase } from '../../data/site';
 import { chrome } from '../../data/course-i18n';
 import type { Lang } from '../../data/i18n';
-import data from '../../data/works-20261122.json';
+import data from '../../data/works-20261225.json';
 import { contentLang } from '../../lib/course-lang.mjs';
 
 interface Props {
@@ -38,7 +38,9 @@ const workEn: Record<string, { short: string; title: string; hint: string }> = {
   l4: { short: 'L4', title: 'Homework, lecture 4 — skeleton in the simulator', hint: 'max 20' },
   s2: { short: 'S2', title: 'Homework, seminar 2 — maze', hint: 'max 20' },
   s3: { short: 'S3', title: 'Homework, seminar 3 — multi-armed bandit', hint: 'max 20' },
+  lab1: { short: 'Lab-1', title: 'Lab 1 — tic-tac-toe: value table and self-play', hint: 'max 100' },
   lab: { short: 'Lab-2', title: 'Lab 2 — multi-armed bandit in a moving world', hint: 'max 100' },
+  lab3: { short: 'Lab-3', title: 'Lab 3 — fleet control as an MDP', hint: 'max 100' },
   mdp: { short: 'MDP', title: 'Seminar prep: MDP for tic-tac-toe', hint: 'bonus, max 50, not in Total' },
 };
 
@@ -76,6 +78,22 @@ const blockEn: Record<string, string> = {
   'Пять таблиц: медианы, IQR, своё окно сидов': 'Five tables: medians, IQR, your own seed window',
   'Двадцать ответов на вопросы': 'Twenty answers to the questions',
   'Баллы за все занятия семестра': 'Points for all sessions of the semester',
+  'Постановка MDP': 'Problem setup as an MDP',
+  'Канонизация': 'Canonicalisation',
+  'Агент и self-play': 'Agent and self-play',
+  'Оценка': 'Evaluation',
+  'Исследование α': 'Study of α',
+  'Исследование ε': 'Study of ε',
+  'Объёмы и продолжение': 'Training volumes and continuation',
+  'Артефакты и воспроизводимость': 'Artefacts and reproducibility',
+  'Отчёт': 'Report',
+  'MDP и скрытые величины': 'MDP and hidden variables',
+  'Среда': 'Environment',
+  'Ручной шаг': 'Manual step',
+  'Агенты SARSA и Q-обучение': 'SARSA and Q-learning agents',
+  'Точки и базы': 'Points and baselines',
+  'Исследования': 'Studies',
+  'Отчёт и артефакты': 'Report and artefacts',
 };
 
 /** Название блока рубрики по-английски; незнакомое — как в данных. */
@@ -141,6 +159,12 @@ const humanDate = (value: string) => value.split('-').reverse().join('.');
 
 // 0 баллов — это «не сделано»: в таблице ставим тире, чтобы глаз читал пустоту, а не цифру.
 const cell = (value: number) => (value > 0 ? String(value) : '—');
+// Бонус сверх максимума работы (например, «100 + 50»): лежит в row.extras по ключу работы.
+const extraOf = (row: { extras?: Record<string, number> }, key: string) => row.extras?.[key] ?? 0;
+const cellText = (row: { points: Record<string, number>; extras?: Record<string, number> }, key: string) => {
+  const extra = extraOf(row, key);
+  return extra ? `${row.points[key]} + ${extra}` : cell(row.points[key]);
+};
 const points = (row: { points: Record<string, number> }) => row.points;
 
 const studentWord = (count: number) => {
@@ -236,7 +260,7 @@ const sortedRows = [...tableRows].sort(
     surname(a.row.student).localeCompare(surname(b.row.student), 'ru'),
 );
 
-const maxTotal = tableRows[0]?.row.max ?? 200;
+const maxTotal = tableRows[0]?.row.max ?? 400;
 
 // «Сдано» — непустые ячейки таблицы: обязательные работы и бонус MDP.
 const submittedWorks = sortedRows.reduce(
@@ -268,13 +292,13 @@ const cardData = {
     </h1>
     {langEn ? (
       <p class="lead">
-        Grading results as of {humanDate(data.updated)}: homework, seminar works and the lab. “Total” covers
-        the six mandatory works (max 200); MDP tic-tac-toe is a separate bonus.
+        Grading results as of {humanDate(data.updated)}: homework, seminar works and the three labs. “Total” covers
+        the eight mandatory works (max 400); MDP tic-tac-toe is a separate bonus.
       </p>
     ) : (
       <p class="lead">
         Итоги проверки работ за семестр на {humanDate(data.updated)}: баллы за домашние задания, семинарские
-        работы и лабораторную. В «Итого» входят только обязательные работы (до 200 баллов), MDP
+        работы и три лабораторные. В «Итого» входят только обязательные работы (до 400 баллов), MDP
         «крестики-нолики» — отдельный бонус.
       </p>
     )}
@@ -348,9 +372,9 @@ const cardData = {
                         data-student={row.student}
                         data-points={points(row)[work.key]}
                         aria-haspopup="dialog"
-                        aria-label={`${work.title}: ${points(row)[work.key]} ${ofWord} ${work.max} — ${whatFor}`}
+                        aria-label={`${work.title}: ${points(row)[work.key]} ${ofWord} ${work.max}${extraOf(row, work.key) ? ` + ${extraOf(row, work.key)}` : ''} — ${whatFor}`}
                       >
-                        {cell(points(row)[work.key])}
+                        {cellText(row, work.key)}
                       </button>
                     </td>
                   ))}
@@ -431,22 +455,22 @@ const cardData = {
         <>
           <p>
             MDP tic-tac-toe is optional: bonus for those who attend seminars and do the work — not included
-            in Total (200).
+            in Total (400).
           </p>
-          <p>Lessons — points for seminar work; not included in Total (200).</p>
-          <p>Max: each homework 20, the lab 100; checked {humanDate(data.updated)}.</p>
+          <p>Lessons — points for seminar work; not included in Total (400).</p>
+          <p>Max: each homework 20, each lab 100; checked {humanDate(data.updated)}.</p>
         </>
       ) : (
         <>
           <p>
             MDP «крестики-нолики» — не обязательное задание: это подготовка к семинару по вопросу MDP, бонус тем,
-            кто ходит на семинары и работает. В итог (200 баллов) он не входит.
+            кто ходит на семинары и работает. В итог (400 баллов) он не входит.
           </p>
           <p>
-            Занятия — баллы за работу на семинарах; в «Итого» (200) не входят, как и бонус MDP.
+            Занятия — баллы за работу на семинарах; в «Итого» (400) не входят, как и бонус MDP.
           </p>
           <p>
-            Максимумы: каждое ДЗ — 20, лабораторная — до 100; проверено {humanDate(data.updated)}, баллы рабочие.
+            Максимумы: каждое ДЗ — 20, каждая лабораторная — до 100; проверено {humanDate(data.updated)}, баллы рабочие.
           </p>
         </>
       )}
