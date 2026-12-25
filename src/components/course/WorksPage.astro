@@ -297,6 +297,61 @@ const submittedWorks = sortedRows.reduce(
 );
 const autoCount = sortedRows.filter(({ row }) => isAuto(row)).length;
 
+// Описание колонок в том же порядке, в каком идут <td> в строке: шапка сортируется
+// по нему, а скрипт берёт индекс нажатого th через th.cellIndex (без жёстких номеров).
+type HeaderCell = {
+  key: string;
+  label: string;
+  title?: string;
+  cls?: string | Record<string, boolean>;
+  type: 'num' | 'text';
+  firstDir: 'asc' | 'desc';
+  initial?: 'desc';
+};
+const headerCells: HeaderCell[] = [
+  { key: 'num', label: langEn ? '#' : '№', title: langEn ? 'Row number' : 'Номер строки', type: 'num', firstDir: 'asc' },
+  { key: 'student', label: langEn ? 'Student' : 'Студент', type: 'text', firstDir: 'asc' },
+  { key: 'group', label: langEn ? 'Group' : 'Группа', title: t.navGroup, cls: 'works-group', type: 'num', firstDir: 'asc' },
+  ...worksView.map((work) => ({
+    key: `work-${work.key}`,
+    label: work.short,
+    title: `${work.title} · ${work.hint}`,
+    type: 'num' as const,
+    firstDir: 'desc' as const,
+  })),
+  ...checkColumns.map((check, checkIndex) => ({
+    key: `check-${check.key}`,
+    label: check.short,
+    title: `${check.title} — ${checkHint}`,
+    cls: { 'works-check': true, 'works-check--first': checkIndex === 0 },
+    type: 'num' as const,
+    firstDir: 'desc' as const,
+  })),
+  { key: 'total', label: langEn ? 'Total' : 'Итого', title: sumTitle(maxTotal), type: 'num', firstDir: 'desc', initial: 'desc' },
+  { key: 'auto', label: langEn ? 'Automatic pass' : 'Автомат', title: autoHint, cls: 'works-auto', type: 'num', firstDir: 'desc' },
+  {
+    key: 'lessons',
+    label: LESSONS.short,
+    title: langEn
+      ? 'Points for seminar work: the sum across all sessions, included in Total'
+      : 'Баллы за работу на занятиях: сумма за все семинары, входит в «Итого»',
+    cls: 'works-lessons',
+    type: 'num',
+    firstDir: 'desc',
+  },
+  {
+    key: 'bonus',
+    label: langEn ? 'MDP bonus' : `Бонус ${bonusView.short}`,
+    title: `${bonusView.title} · ${bonusView.hint}`,
+    cls: 'works-bonus',
+    type: 'num',
+    firstDir: 'desc',
+  },
+];
+const sortHint = langEn
+  ? 'Column sorting: click a column heading to sort the table, click again to reverse the order; dashes stay at the bottom'
+  : 'Сортировка по колонкам: нажмите на заголовок нужной графы, повторное нажатие меняет направление; прочерки при сортировке остаются внизу';
+
 // Ссылки в карточке лежат относительными путями курса: база портала и язык — здесь.
 const cardData = {
   lang,
@@ -347,50 +402,42 @@ const cardData = {
         </p>
 
         <div class="works-scroll">
-          <table class="results-table works-table">
+          <table class="results-table works-table" data-lang={lang}>
             <thead>
               <tr>
-                <th title={langEn ? 'Row number' : 'Номер строки'}>{langEn ? '#' : '№'}</th>
-                <th>{langEn ? 'Student' : 'Студент'}</th>
-                <th class="works-group" title={t.navGroup}>{langEn ? 'Group' : 'Группа'}</th>
-                {worksView.map((work) => (
-                  <th title={`${work.title} · ${work.hint}`}>{work.short}</th>
-                ))}
-                {checkColumns.map((check, checkIndex) => (
+                {headerCells.map((cell) => (
                   <th
-                    class:list={{ 'works-check': true, 'works-check--first': checkIndex === 0 }}
-                    title={`${check.title} — ${checkHint}`}
+                    class:list={['works-th-sort', cell.cls]}
+                    title={cell.title}
+                    aria-sort={cell.initial === 'desc' ? 'descending' : 'none'}
+                    data-sort-type={cell.type}
+                    data-sort-dir={cell.firstDir}
                   >
-                    {check.short}
+                    <button
+                      type="button"
+                      class="works-sort-btn"
+                      data-sort-key={cell.key}
+                      aria-label={`${langEn ? 'Sort by column' : 'Сортировать по колонке'}: ${cell.label}`}
+                    >
+                      <span class="works-sort-label">{cell.label}</span><span class="works-sort-arrow" aria-hidden="true">{cell.initial === 'desc' ? '↓' : '↕'}</span>
+                    </button>
                   </th>
                 ))}
-                <th title={sumTitle(maxTotal)}>{langEn ? 'Total' : 'Итого'}</th>
-                <th class="works-auto" title={autoHint}>{langEn ? 'Automatic pass' : 'Автомат'}</th>
-                <th
-                  class="works-lessons"
-                  title={langEn
-                    ? 'Points for seminar work: the sum across all sessions, included in Total'
-                    : 'Баллы за работу на занятиях: сумма за все семинары, входит в «Итого»'}
-                >
-                  {LESSONS.short}
-                </th>
-                <th class="works-bonus" title={`${bonusView.title} · ${bonusView.hint}`}>
-                  {langEn ? 'MDP bonus' : `Бонус ${bonusView.short}`}
-                </th>
               </tr>
             </thead>
             <tbody>
               {sortedRows.map(({ row, key, group }, index) => (
-                <tr>
-                  <td>{index + 1}</td>
-                  <td>
+                <tr data-total={row.total}>
+                  <td data-v={index + 1}>{index + 1}</td>
+                  <td data-v={row.student}>
                     {row.student}
                     {flagOf(row) && <span class="works-flag">{flagLabel(flagOf(row))}</span>}
                   </td>
-                  <td class="works-group">{group}</td>
+                  <td class="works-group" data-v={group === '—' ? '' : group}>{group}</td>
                   {worksView.map((work) => (
                     <td
                       class:list={{ 'works-zero': points(row)[work.key] === 0 }}
+                      data-v={points(row)[work.key] > 0 ? points(row)[work.key] : ''}
                       title={`${work.title} · ${work.hint} · ${whatFor}`}
                     >
                       <button
@@ -417,6 +464,7 @@ const cardData = {
                           'works-check--first': checkIndex === 0,
                           'works-zero': !entry,
                         }}
+                        data-v={status === 'зачёт' ? 2 : status === 'незачёт' ? 1 : ''}
                         title={`${check.title} · ${checkStatusLabel(status)}`}
                       >
                         <button
@@ -440,11 +488,12 @@ const cardData = {
                       </td>
                     );
                   })}
-                  <td class="works-total" title={sumTitle(row.max)}>
+                  <td class="works-total" data-v={row.total > 0 ? row.total : ''} title={sumTitle(row.max)}>
                     {cell(row.total)}
                   </td>
                   <td
                     class:list={['works-auto', { 'works-zero': !isAuto(row) }]}
+                    data-v={isAuto(row) ? 1 : 0}
                     title={autoHint}
                   >
                     {isAuto(row) ? (
@@ -453,7 +502,7 @@ const cardData = {
                       '—'
                     )}
                   </td>
-                  <td class="works-lessons" title={`${LESSONS.title} · ${whatFor}`}>
+                  <td class="works-lessons" data-v={row.lessons > 0 ? row.lessons : ''} title={`${LESSONS.title} · ${whatFor}`}>
                     <button
                       type="button"
                       class="works-cell"
@@ -467,7 +516,7 @@ const cardData = {
                       {cell(row.lessons)}
                     </button>
                   </td>
-                  <td class="works-bonus" title={`${bonusView.title} · ${bonusView.hint}`}>
+                  <td class="works-bonus" data-v={row.bonus > 0 ? row.bonus : ''} title={`${bonusView.title} · ${bonusView.hint}`}>
                     <button
                       type="button"
                       class="works-cell"
@@ -491,6 +540,7 @@ const cardData = {
 
     <div class="works-notes">
       <p>{autoHint}.</p>
+      <p>{sortHint}.</p>
       {langEn ? (
         <>
           <p>
@@ -556,6 +606,90 @@ const cardData = {
 
 {/* Данные карточки — одним куском JSON: скрипт ниже читает их и заполняет диалог. */}
 <script is:inline type="application/json" id="works-details" set:html={JSON.stringify(cardData)}></script>
+
+<script is:inline>
+  (() => {
+    const table = document.querySelector('table.works-table');
+    if (!table || !table.tHead || !table.tBodies || table.tBodies.length === 0) return;
+    const tbody = table.tBodies[0];
+    const headRow = table.tHead.rows[0];
+    if (!headRow) return;
+    const headers = Array.from(headRow.cells);
+    const totalCol = headers.findIndex((th) => th.querySelector('[data-sort-key="total"]'));
+    const locale = table.dataset.lang === 'en' ? 'en' : 'ru';
+    const initialOrder = Array.from(tbody.rows);
+    const initialIndex = new Map(initialOrder.map((tr, i) => [tr, i]));
+
+    let activeCol = totalCol;
+    let activeDir = 'desc';
+
+    const readVal = (tr, col) => {
+      const cell = tr.cells[col];
+      return cell && cell.dataset.v !== undefined ? cell.dataset.v : '';
+    };
+
+    const applySort = () => {
+      const th = headers[activeCol];
+      const type = th.dataset.sortType || 'num';
+      const sign = activeDir === 'asc' ? 1 : -1;
+      const rows = Array.from(tbody.rows);
+      rows.sort((a, b) => {
+        const va = readVal(a, activeCol);
+        const vb = readVal(b, activeCol);
+        const ea = va === '';
+        const eb = vb === '';
+        // Прочерки (пустые значения) всегда остаются внизу при любом направлении.
+        if (ea || eb) {
+          if (ea && eb) return initialIndex.get(a) - initialIndex.get(b);
+          return ea ? 1 : -1;
+        }
+        const cmp = type === 'num'
+          ? Number(va) - Number(vb)
+          : String(va).localeCompare(String(vb), locale, { numeric: true, sensitivity: 'base' });
+        if (cmp !== 0) return cmp * sign;
+        // При равных значениях — «Итого» по убыванию, затем исходный порядок.
+        if (activeCol !== totalCol && totalCol >= 0) {
+          const ta = Number(readVal(a, totalCol) || 0);
+          const tb = Number(readVal(b, totalCol) || 0);
+          if (ta !== tb) return tb - ta;
+        }
+        return initialIndex.get(a) - initialIndex.get(b);
+      });
+      // Перемещаем существующие узлы строк (не перерисовываем) — обработчики карточек сохраняются.
+      rows.forEach((tr, i) => {
+        if (tr.cells[0]) tr.cells[0].textContent = String(i + 1);
+        tbody.appendChild(tr);
+      });
+      headers.forEach((header, i) => {
+        const isActive = i === activeCol;
+        header.setAttribute('aria-sort', isActive ? (activeDir === 'asc' ? 'ascending' : 'descending') : 'none');
+        header.classList.toggle('works-th-active', isActive);
+        const arrow = header.querySelector('.works-sort-arrow');
+        if (arrow) arrow.textContent = isActive ? (activeDir === 'asc' ? '↑' : '↓') : '↕';
+      });
+    };
+
+    headers.forEach((header) => {
+      if (header.getAttribute('aria-sort') === 'descending') header.classList.add('works-th-active');
+    });
+
+    headRow.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const btn = target ? target.closest('button[data-sort-key]') : null;
+      if (!btn || !headRow.contains(btn)) return;
+      const th = btn.closest('th');
+      if (!th) return;
+      const col = th.cellIndex;
+      if (col === activeCol) {
+        activeDir = activeDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        activeCol = col;
+        activeDir = th.dataset.sortDir === 'asc' ? 'asc' : 'desc';
+      }
+      applySort();
+    });
+  })();
+</script>
 
 <script is:inline>
   (() => {
@@ -792,6 +926,47 @@ const cardData = {
   .works-auto-count {
     margin-top: 4px;
     color: var(--fg);
+    font-weight: 600;
+  }
+
+  /* Сортировка: кнопка в шапке выглядит как прежний заголовок, стрелка показывает порядок. */
+  .works-table .works-th-sort {
+    user-select: none;
+  }
+
+  .works-table .works-sort-btn {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    line-height: inherit;
+    cursor: pointer;
+  }
+
+  .works-table .works-sort-btn:hover .works-sort-label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .works-table .works-sort-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .works-table .works-sort-arrow {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .works-table th.works-th-active .works-sort-arrow {
+    color: var(--accent);
     font-weight: 600;
   }
 
