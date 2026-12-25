@@ -610,19 +610,22 @@ const cardData = {
       noteNode.hidden = note === '';
       noteNode.textContent = note;
       blocksNode.replaceChildren(...(isLessons || isCheck ? [] : detail.blocks.map(blockRow)));
-      // «Что повторить» есть только у работ; у занятий и проверок текст пустой — блок прячем.
+      // «Пояснение к баллу» есть только у работ; у занятий и проверок текст пустой — блок прячем.
       repeatBlockNode.hidden = detail.repeat === '';
-      // Первая строка — итог, остальные — пункты: по одной ошибке на строку.
+      // Первая строка — итог, остальные — пункты. Если же текст начинается с пункта
+      // («−N баллов» или «Блок» — N из M), весь текст идёт списком.
       const repeatLines = detail.repeat.split('\n').map((line) => line.trim()).filter(Boolean);
+      const listOnly = repeatLines.length > 0 && (repeatLines[0].startsWith('−') || repeatLines[0].startsWith('«'));
       const repeatNodes = [];
-      if (repeatLines.length > 0) {
+      if (repeatLines.length > 0 && !listOnly) {
         const first = document.createElement('p');
         first.textContent = repeatLines[0];
         repeatNodes.push(first);
       }
-      if (repeatLines.length > 1) {
+      const listLines = listOnly ? repeatLines : repeatLines.slice(1);
+      if (listLines.length > 0) {
         const list = document.createElement('ul');
-        for (const line of repeatLines.slice(1)) {
+        for (const line of listLines) {
           const item = document.createElement('li');
           item.textContent = line;
           list.append(item);
