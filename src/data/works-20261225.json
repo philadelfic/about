@@ -316,7 +316,8 @@
           "lessons": 25,
           "extras": {
             "lab1": 50
-          }
+          },
+          "flag": null
         },
         {
           "student": "Гришин П.",
@@ -641,7 +642,8 @@
             }
           },
           "lessons": 10,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Русаков А.",
@@ -984,7 +986,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Соколов К.",
@@ -1313,7 +1316,8 @@
             }
           },
           "lessons": 8,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Жеребцов С.",
@@ -1652,7 +1656,8 @@
             }
           },
           "lessons": 6,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Курихин М.",
@@ -1957,7 +1962,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Чуркин А.",
@@ -2300,7 +2306,8 @@
             }
           },
           "lessons": 16,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Палаткин К.",
@@ -2639,7 +2646,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Катин И.",
@@ -2982,7 +2990,8 @@
             }
           },
           "lessons": 10,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Белякова Е.",
@@ -3321,7 +3330,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Саяпин Е.",
@@ -3656,7 +3666,8 @@
             }
           },
           "lessons": 3,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Соколов А.",
@@ -3995,7 +4006,8 @@
             }
           },
           "lessons": 23,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Бережной В.",
@@ -4334,7 +4346,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Кучмистов Д.",
@@ -4669,7 +4682,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Мусаелян Я.",
@@ -4989,7 +5003,8 @@
             }
           },
           "lessons": 29,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Щепкин А.",
@@ -5324,7 +5339,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Гуликов К.",
@@ -5659,7 +5675,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Карнаков Н.",
@@ -5994,7 +6011,8 @@
             }
           },
           "lessons": 4,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Пылина Ю.",
@@ -6329,7 +6347,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Цыбиков Т.",
@@ -6664,7 +6683,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         }
       ]
     },
@@ -7004,7 +7024,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Хасанов Д.",
@@ -7343,7 +7364,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Журавлев К.",
@@ -7686,7 +7708,8 @@
             }
           },
           "lessons": 22,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Путилин Д.",
@@ -8033,7 +8056,8 @@
             }
           },
           "lessons": 24,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Рокотянский А.",
@@ -8376,7 +8400,8 @@
             }
           },
           "lessons": 5,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Смирнов К.",
@@ -8715,7 +8740,8 @@
             }
           },
           "lessons": 10,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Ворошилов К.",
@@ -9054,7 +9080,8 @@
             }
           },
           "lessons": 24,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Тысячный В.",
@@ -9393,7 +9420,8 @@
             }
           },
           "lessons": 15,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Попов Н.",
@@ -9728,7 +9756,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Гуреева А.",
@@ -10079,7 +10108,8 @@
             }
           },
           "lessons": 19,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Смирнов А.",
@@ -10418,7 +10448,8 @@
             }
           },
           "lessons": 10,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Фоменков М.",
@@ -10761,7 +10792,8 @@
             }
           },
           "lessons": 10,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Серрано Д.",
@@ -11100,7 +11132,8 @@
             }
           },
           "lessons": 10,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Зауди Я.",
@@ -11410,7 +11443,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": "списывание"
         },
         {
           "student": "Губайдулина Ю.",
@@ -11753,7 +11787,8 @@
             }
           },
           "lessons": 12,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Марченко А.",
@@ -12088,7 +12123,8 @@
             }
           },
           "lessons": 17,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Альхалаф К.",
@@ -12398,7 +12434,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": "списывание"
         },
         {
           "student": "Кряж В.",
@@ -12737,7 +12774,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Лазуткин А.",
@@ -13072,7 +13110,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Брайнингер Р.",
@@ -13407,7 +13446,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": null
         }
       ]
     },
@@ -13751,7 +13791,8 @@
             }
           },
           "lessons": 12,
-          "extras": {}
+          "extras": {},
+          "flag": null
         },
         {
           "student": "Халалше Х.",
@@ -14061,7 +14102,8 @@
             }
           },
           "lessons": 0,
-          "extras": {}
+          "extras": {},
+          "flag": "списывание"
         }
       ]
     }

@@ -156,6 +156,9 @@ const groups = data.groups;
 const worksView = works.map((work) => ({ ...work, ...(langEn ? workEn[work.key] : undefined) }));
 const bonusView = { ...bonus, ...(langEn ? workEn[bonus.key] : undefined) };
 const humanDate = (value: string) => value.split('-').reverse().join('.');
+// Отметка о списывании из данных (row.flag); на английской странице переводим.
+const flagOf = (row: { flag?: string | null }) => row.flag ?? '';
+const flagLabel = (flag: string) => (langEn && flag === 'списывание' ? 'cheating' : flag);
 
 // 0 баллов — это «не сделано»: в таблице ставим тире, чтобы глаз читал пустоту, а не цифру.
 const cell = (value: number) => (value > 0 ? String(value) : '—');
@@ -357,7 +360,10 @@ const cardData = {
               {sortedRows.map(({ row, key, group }, index) => (
                 <tr>
                   <td>{index + 1}</td>
-                  <td>{row.student}</td>
+                  <td>
+                    {row.student}
+                    {flagOf(row) && <span class="works-flag">{flagLabel(flagOf(row))}</span>}
+                  </td>
                   <td class="works-group">{group}</td>
                   {worksView.map((work) => (
                     <td
@@ -976,5 +982,17 @@ const cardData = {
 
   .works-notes p:last-child {
     margin-bottom: 0;
+  }
+  /* Отметка о списывании рядом с фамилией. */
+  .works-flag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    white-space: nowrap;
   }
 </style>
