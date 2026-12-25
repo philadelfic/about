@@ -4,7 +4,7 @@
  *
  * Данные — src/data/works-20261225.json (сборка: students-work/_разбор/20261225/tools/assemble.py,
  * разбивка баллов по блокам — из отчётов проверяющих агентов), публично только «Фамилия И.».
- * MDP «крестики-нолики» — бонус, в итог 400 баллов не входит.
+ * MDP «крестики-нолики» — бонус (до 50); входит в «Итого» вместе с баллами за занятия.
  *
  * Проверки на занятиях (коллекция results) — такие же колонки таблицы: «З1», «З2», …, перед
  * «Итого»; в ячейке «✓» / «✗», по клику — карточка проверки со ссылками «что подтянуть».
@@ -41,7 +41,7 @@ const workEn: Record<string, { short: string; title: string; hint: string }> = {
   lab1: { short: 'Lab-1', title: 'Lab 1 — tic-tac-toe: value table and self-play', hint: 'max 100' },
   lab: { short: 'Lab-2', title: 'Lab 2 — multi-armed bandit in a moving world', hint: 'max 100' },
   lab3: { short: 'Lab-3', title: 'Lab 3 — fleet control as an MDP', hint: 'max 100' },
-  mdp: { short: 'MDP', title: 'Seminar prep: MDP for tic-tac-toe', hint: 'bonus, max 50, not in Total' },
+  mdp: { short: 'MDP', title: 'Seminar prep: MDP for tic-tac-toe', hint: 'bonus, max 50, included in Total' },
 };
 
 // Блоки рубрики: те же названия, что лежат в данных проверки. Незнакомое название
@@ -104,7 +104,9 @@ const whatFor = langEn ? 'what the points are for' : 'за что баллы';
 const detailsWord = langEn ? 'details' : 'подробности';
 const ofWord = langEn ? 'of' : 'из';
 const sumTitle = (max: number) =>
-  langEn ? `Sum of mandatory works · max ${max}` : `Сумма обязательных работ · максимум ${max}`;
+  langEn
+    ? 'All points: works (max 400) + MDP bonus (max 50) + seminar activity'
+    : 'Все баллы: работы (до 400) + бонус MDP (до 50) + баллы за занятия';
 
 // Проверки на занятиях — колонки общей таблицы работ: по одной на каждую проверку из
 // коллекции results. Строки results подписаны так же, как студенты в таблице («Гришин П.»),
@@ -295,14 +297,14 @@ const cardData = {
     </h1>
     {langEn ? (
       <p class="lead">
-        Grading results as of {humanDate(data.updated)}: homework, seminar works and the three labs. “Total” covers
-        the eight mandatory works (max 400); MDP tic-tac-toe is a separate bonus.
+        Grading results as of {humanDate(data.updated)}: homework, seminar works and the three labs. “Total” is the
+        sum of all points: the eight works (max 400), the MDP bonus (max 50) and points for seminar activity.
       </p>
     ) : (
       <p class="lead">
         Итоги проверки работ за семестр на {humanDate(data.updated)}: баллы за домашние задания, семинарские
-        работы и три лабораторные. В «Итого» входят только обязательные работы (до 400 баллов), MDP
-        «крестики-нолики» — отдельный бонус.
+        работы и три лабораторные. В «Итого» входят все баллы: восемь работ (до 400), бонус MDP (до 50)
+        и баллы за занятия.
       </p>
     )}
 
@@ -346,8 +348,8 @@ const cardData = {
                 <th
                   class="works-lessons"
                   title={langEn
-                    ? 'Points for seminar work: the sum across all sessions, not included in Total'
-                    : 'Баллы за работу на занятиях: сумма за все семинары, в итог не входит'}
+                    ? 'Points for seminar work: the sum across all sessions, included in Total'
+                    : 'Баллы за работу на занятиях: сумма за все семинары, входит в «Итого»'}
                 >
                   {LESSONS.short}
                 </th>
@@ -460,20 +462,20 @@ const cardData = {
       {langEn ? (
         <>
           <p>
-            MDP tic-tac-toe is optional: bonus for those who attend seminars and do the work — not included
-            in Total (400).
+            MDP tic-tac-toe is optional: bonus for those who attend seminars and do the work — up to 50 points,
+            included in Total.
           </p>
-          <p>Lessons — points for seminar work; not included in Total (400).</p>
+          <p>Lessons — points for seminar work; included in Total.</p>
           <p>Max: each homework 20, each lab 100; checked {humanDate(data.updated)}.</p>
         </>
       ) : (
         <>
           <p>
             MDP «крестики-нолики» — не обязательное задание: это подготовка к семинару по вопросу MDP, бонус тем,
-            кто ходит на семинары и работает. В итог (400 баллов) он не входит.
+            кто ходит на семинары и работает. Бонус до 50 баллов, входит в «Итого».
           </p>
           <p>
-            Занятия — баллы за работу на семинарах; в «Итого» (400) не входят, как и бонус MDP.
+            Занятия — баллы за работу на семинарах; входят в «Итого» вместе с работами и бонусом.
           </p>
           <p>
             Максимумы: каждое ДЗ — 20, каждая лабораторная — до 100; проверено {humanDate(data.updated)}, баллы рабочие.
@@ -667,7 +669,7 @@ const cardData = {
 
 <style>
   /* Таблица широкая: двенадцать граф. Баллы — по правому краю, цифры одной ширины,
-     ноль читается как прочерк, бонус стоит особняком и в итог не входит. */
+     ноль читается как прочерк; бонус и занятия стоят особняком, но входят в итог. */
   .works-count {
     color: var(--muted);
     font-size: 15px;
