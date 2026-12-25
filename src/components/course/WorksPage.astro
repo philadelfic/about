@@ -613,8 +613,7 @@ const cardData = {
       // «Что повторить» есть только у работ; у занятий и проверок текст пустой — блок прячем.
       repeatBlockNode.hidden = detail.repeat === '';
       // Первая строка — итог, остальные — пункты: по одной ошибке на строку.
-      const repeatLines = detail.repeat.split('
-').map((line) => line.trim()).filter(Boolean);
+      const repeatLines = detail.repeat.split('\n').map((line) => line.trim()).filter(Boolean);
       const repeatNodes = [];
       if (repeatLines.length > 0) {
         const first = document.createElement('p');
