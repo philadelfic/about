@@ -176,13 +176,17 @@ const points = (row: { points: Record<string, number> }) => row.points;
 // (балл > 0 у каждой) и «Итого» на портале (работы + бонус MDP + занятия) не ниже 340.
 // На срезе 25.12.2026 правило даёт ровно 21 студента — совпадает со списком, утверждённым
 // преподавателем (17 по прежнему правилу + 4 студента, добавленные решением преподавателя).
+// С 28.12.2026 у строки может быть поле auto — решение преподавателя по конкретному студенту
+// (students-work/_разбор/20261228/reviews/_auto.tsv); тогда правило для этой строки не применяется.
 const AUTO_THRESHOLD = 340;
 const AUTO_LAB_KEYS = ['lab1', 'lab', 'lab3'];
-const isAuto = (row: { points: Record<string, number>; total: number }) =>
-  AUTO_LAB_KEYS.every((key) => (row.points[key] ?? 0) > 0) && row.total >= AUTO_THRESHOLD;
+const isAuto = (row: { points: Record<string, number>; total: number; auto?: boolean }) =>
+  typeof row.auto === 'boolean'
+    ? row.auto
+    : AUTO_LAB_KEYS.every((key) => (row.points[key] ?? 0) > 0) && row.total >= AUTO_THRESHOLD;
 const autoHint = langEn
-  ? 'Automatic pass for semester work: all three lab assignments passed (non-zero points each) and Total (works, MDP bonus and seminar activity points) of at least 340'
-  : 'Автомат по итогам работы в семестре: сданы все три лабораторные работы (ненулевой балл у каждой) и «Итого» (работы, бонус MDP и баллы за занятия) не ниже 340';
+  ? 'Automatic pass for semester work: all three lab assignments passed (non-zero points each) and Total (works, MDP bonus and seminar activity points) of at least 340; some rows are set by a decision of the instructor'
+  : 'Автомат по итогам работы в семестре: сданы все три лабораторные работы (ненулевой балл у каждой) и «Итого» (работы, бонус MDP и баллы за занятия) не ниже 340; отдельные строки — по решению преподавателя';
 
 const studentWord = (count: number) => {
   const forms = lang === 'en' ? ['student', 'students', 'students'] : ['студент', 'студента', 'студентов'];
