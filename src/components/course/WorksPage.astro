@@ -105,8 +105,8 @@ const detailsWord = langEn ? 'details' : 'подробности';
 const ofWord = langEn ? 'of' : 'из';
 const sumTitle = (max: number) =>
   langEn
-    ? 'All points: works (max 400) + MDP bonus (max 50) + seminar activity'
-    : 'Все баллы: работы (до 400) + бонус MDP (до 50) + баллы за занятия';
+    ? 'All points: works (max 400) + MDP bonus (max 50) + seminar activity + midterm check 2 (max 12)'
+    : 'Все баллы: работы (до 400) + бонус MDP (до 50) + баллы за занятия + РК-2 (до 12)';
 
 // Проверки на занятиях — колонки общей таблицы работ: по одной на каждую проверку из
 // коллекции results. Строки results подписаны так же, как студенты в таблице («Гришин П.»),
@@ -209,6 +209,16 @@ const LESSONS = {
   title: langEn ? 'Points for seminar work' : 'Баллы за работу на занятиях',
   max: null,
 };
+
+// «РК-2» — рубежный контроль №2 по семинару 2: 12 вопросов по 1 баллу, входит в «Итого».
+const RK2 = {
+  key: 'rk2',
+  short: 'РК-2',
+  title: langEn ? 'Midterm check 2' : 'Рубежный контроль №2',
+  max: 12,
+};
+/** Баллы РК-2 из данных; у старых строк поля может не быть. */
+const rk2Of = (row: unknown) => (row as { rk2?: number }).rk2 ?? 0;
 
 const cardWorks: Record<string, { short: string; title: string; max: number | null }> = {
   ...Object.fromEntries(
@@ -313,6 +323,14 @@ const headerCells: HeaderCell[] = [
     type: 'num' as const,
     firstDir: 'desc' as const,
   })),
+  {
+    key: RK2.key,
+    label: RK2.short,
+    title: `${RK2.title} · ${langEn ? 'max 12, included in Total' : 'максимум 12, входит в «Итого»'}`,
+    cls: 'works-rk2',
+    type: 'num',
+    firstDir: 'desc',
+  },
   ...checkColumns.map((check, checkIndex) => ({
     key: `check-${check.key}`,
     label: check.short,
@@ -370,13 +388,14 @@ const cardData = {
     {langEn ? (
       <p class="lead">
         Grading results as of {humanDate(data.updated)}: homework, seminar works and the three labs. “Total” is the
-        sum of all points: the eight works (max 400), the MDP bonus (max 50) and points for seminar activity.
+        sum of all points: the eight works (max 400), the MDP bonus (max 50), points for seminar activity and
+        midterm check 2 (max 12).
       </p>
     ) : (
       <p class="lead">
         Итоги проверки работ за семестр на {humanDate(data.updated)}: баллы за домашние задания, семинарские
-        работы и три лабораторные. В «Итого» входят все баллы: восемь работ (до 400), бонус MDP (до 50)
-        и баллы за занятия.
+        работы и три лабораторные. В «Итого» входят все баллы: восемь работ (до 400), бонус MDP (до 50),
+        баллы за занятия и рубежный контроль №2 (до 12).
       </p>
     )}
 
@@ -448,6 +467,13 @@ const cardData = {
                       </button>
                     </td>
                   ))}
+                  <td
+                    class="works-rk2"
+                    data-v={rk2Of(row) > 0 ? rk2Of(row) : ''}
+                    title={`${RK2.title} · ${rk2Of(row)} ${ofWord} ${RK2.max}`}
+                  >
+                    {rk2Of(row) > 0 ? rk2Of(row) : '—'}
+                  </td>
                   {checkColumns.map((check, checkIndex) => {
                     const entry = check.rows.get(row.student);
                     const status = entry ? entry.status : null;
@@ -542,6 +568,7 @@ const cardData = {
             included in Total.
           </p>
           <p>Lessons — points for seminar work; included in Total.</p>
+          <p>Midterm check 2 — 12 questions, 1 point each; included in Total.</p>
           <p>Max: each homework 20, each lab 100; checked {humanDate(data.updated)}.</p>
         </>
       ) : (
@@ -552,6 +579,9 @@ const cardData = {
           </p>
           <p>
             Занятия — баллы за работу на семинарах; входят в «Итого» вместе с работами и бонусом.
+          </p>
+          <p>
+            РК-2 — рубежный контроль №2 по семинару 2: 12 вопросов по 1 баллу; входит в «Итого».
           </p>
           <p>
             Максимумы: каждое ДЗ — 20, каждая лабораторная — до 100; проверено {humanDate(data.updated)}, баллы рабочие.
