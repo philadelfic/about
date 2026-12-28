@@ -1938,7 +1938,7 @@
           "lessons": 0,
           "extras": {},
           "flag": null,
-          "auto": false
+          "auto": true
         },
         {
           "student": "Соколов К.",
@@ -2302,7 +2302,7 @@
             "lab": 97,
             "lab3": 98
           },
-          "total": 379,
+          "total": 391,
           "max": 450,
           "bonus": 45,
           "details": {
@@ -2591,7 +2591,7 @@
               "links": []
             }
           },
-          "lessons": 0,
+          "lessons": 12,
           "extras": {},
           "flag": null
         },
