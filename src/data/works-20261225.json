@@ -11665,7 +11665,7 @@
           },
           "lessons": 0,
           "extras": {},
-          "flag": "списывание"
+          "flag": null
         },
         {
           "student": "Губайдулина Ю.",
@@ -12304,7 +12304,7 @@
           },
           "lessons": 0,
           "extras": {},
-          "flag": "списывание"
+          "flag": null
         },
         {
           "student": "Альхалаф К.",
@@ -12553,7 +12553,7 @@
           },
           "lessons": 0,
           "extras": {},
-          "flag": "списывание"
+          "flag": null
         },
         {
           "student": "Кряж В.",
